@@ -55,7 +55,8 @@ The departure hour is the strongest factor: flights leaving between 4 and 8 PM h
 
 `app/index.html` is an interactive page for the live demo. You compare two flights side by side and see each one's chance of arriving 15+ minutes late, what drives it, and the best hour to depart. It also shows the model comparison, every odds ratio and the report figures. It is one self-contained file: double-click it (or `Open Demo App.bat`) and it runs offline in any browser, with no Jupyter or internet needed.
 
-- **Real routes only.** You can search all 356 airports and 6,356 routes with at least 30 completed flights in the data. The airline choices are the carriers that actually fly each route.
+- **Real routes only.** You can search all 356 airports and 6,356 routes with at least 30 completed flights in the data.
+- **Every airline.** All 14 airlines in the model can be picked on any route. The ones that fly the route come first, with their share of its flights. Picking any other airline is labeled as a what-if estimate.
 - **Exact distances.** Each route uses its fixed BTS distance (every airport pair in the data has exactly one distance value), so users never type a distance.
 - **Same model as the notebook.** It uses the logistic regression from `03_modeling.ipynb` (same inputs, encoding and settings), so it gives the same numbers, for example 11% vs 47% for the Delta ATL to LGA example.
 
