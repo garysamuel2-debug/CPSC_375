@@ -1,0 +1,16 @@
+airport,city,flights,pct_late,mean_arr_delay,pct_cancelled,top_cause,top_cause_share
+ORD,"Chicago, IL",363008,29.2,15.9,2.8,Late-arriving aircraft,42.0
+DCA,"Washington, DC",142229,27.8,13.5,4.0,Late-arriving aircraft,49.0
+LGA,"New York, NY",135253,27.6,11.8,5.0,Late-arriving aircraft,42.2
+DFW,"Dallas/Fort Worth, TX",312771,27.2,13.2,2.6,Late-arriving aircraft,46.8
+MCO,"Orlando, FL",159940,25.4,10.8,1.8,Late-arriving aircraft,43.2
+BOS,"Boston, MA",144174,25.4,9.4,3.0,Late-arriving aircraft,42.7
+SFO,"San Francisco, CA",148532,24.7,8.8,1.0,Late-arriving aircraft,45.5
+CLT,"Charlotte, NC",181003,23.9,9.4,2.1,Late-arriving aircraft,47.1
+DEN,"Denver, CO",319681,23.4,8.3,0.8,Late-arriving aircraft,43.9
+LAS,"Las Vegas, NV",171842,23.1,6.8,0.9,Late-arriving aircraft,44.4
+EWR,"Newark, NJ",122267,22.6,7.2,3.4,Late-arriving aircraft,37.2
+ATL,"Atlanta, GA",315727,22.1,8.3,1.8,Carrier,41.8
+PHX,"Phoenix, AZ",198018,22.1,7.3,0.9,Late-arriving aircraft,44.6
+LAX,"Los Angeles, CA",190107,20.5,5.1,1.0,Carrier,38.3
+SEA,"Seattle, WA",164759,20.5,3.4,0.9,Carrier,42.8
