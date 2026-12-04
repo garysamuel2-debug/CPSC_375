@@ -62,5 +62,5 @@ The departure hour is the strongest factor: flights leaving between 4 and 8 PM h
 To rebuild it after changing the data or figures:
 
 ```
-.venv\Scripts\python appuild_app.py --retrain
+.venv\Scripts\python app\build_app.py --retrain
 ```
