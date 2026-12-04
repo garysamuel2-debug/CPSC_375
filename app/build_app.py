@@ -104,27 +104,31 @@ def train():
     coef = dict(zip(names, logreg.coef_[0].tolist()))
     coefs = {c: {v: coef.get(f"{c}_{v}", 0.0) for v in cats} for c, cats in zip(CAT_COLS, categories)}
 
-    # route statistics (all months, completed flights) for the busiest airports
-    big = flights[flights["origin"].isin(top_origins) & flights["dest"].isin(top_dests)].copy()
-    big["origin"] = big["origin"].astype(str)
-    big["dest"] = big["dest"].astype(str)
-    big["carrier"] = big["carrier"].astype(str)
-    g = big.groupby(["origin", "dest"], observed=True)
-    route = g.agg(n=("arr_delayed_15", "size"), late=("arr_delayed_15", "mean"),
-                  dist=("distance_mi", "median"))
-    carriers = big.groupby(["origin", "dest", "carrier"], observed=True).size()
-    routes = {}
-    for (o, d), r in route.iterrows():
-        cs = carriers.loc[(o, d)].sort_values(ascending=False)
-        routes[f"{o}-{d}"] = {"n": int(r["n"]), "late": round(float(r["late"]), 4), "dist": int(r["dist"]),
-                              "carriers": [c for c, k in cs.items() if k >= 50]}
+    # Route table: every origin-destination pair with at least MIN_FLIGHTS completed flights.
+    # BTS publishes one fixed distance per airport pair (checked: no route has two values),
+    # so the app uses that exact distance and never asks the user for one.
+    MIN_FLIGHTS = 30
+    rt = pd.DataFrame({"origin": flights["origin"].astype(str), "dest": flights["dest"].astype(str),
+                       "carrier": flights["carrier"].astype(str), "dist": flights["distance_mi"],
+                       "late": flights["arr_delayed_15"].astype(bool)})
+    assert rt.groupby(["origin", "dest"])["dist"].nunique().max() == 1, "route with more than one distance"
+    route = rt.groupby(["origin", "dest"]).agg(n=("late", "size"), late=("late", "mean"), dist=("dist", "first"))
+    route = route[route["n"] >= MIN_FLIGHTS]
+    rc = rt.groupby(["origin", "dest", "carrier"]).agg(n=("late", "size"), late=("late", "mean"))
+    rc = rc[rc["n"] >= MIN_FLIGHTS]
+    rc_by_route = {}
+    for (o, d, c), r in rc.sort_values("n", ascending=False).iterrows():
+        rc_by_route.setdefault((o, d), []).append([c, int(r["n"]), round(float(r["late"]), 3)])
+    # routes["ATL-LGA"] = [distance_mi, flights, share_late, [[carrier, flights, share_late], ...]]
+    routes = {f"{o}-{d}": [int(r["dist"]), int(r["n"]), round(float(r["late"]), 3), rc_by_route[(o, d)]]
+              for (o, d), r in route.iterrows() if (o, d) in rc_by_route}
 
     airports = pd.read_parquet(DATA_DIR / "airports.parquet")
     city = dict(zip(airports["airport"].astype(str), airports["city"].astype(str)))
-    top = sorted(set(top_origins.astype(str)) | set(top_dests.astype(str)))
-
-    late_by_hour = (flights.assign(h=flights["sched_dep_hour"].astype(int))
-                    .groupby("h")["arr_delayed_15"].mean())
+    deps = rt["origin"].value_counts()
+    used = {k.split("-")[0] for k in routes} | {k.split("-")[1] for k in routes}
+    # airports[code] = [city, completed departures in the data]
+    airport_info = {a: [city.get(a, a), int(deps.get(a, 0))] for a in sorted(used)}
 
     return {
         "intercept": float(logreg.intercept_[0]),
@@ -134,10 +138,9 @@ def train():
         "reference": reference,
         "top_origins": sorted(top_origins.astype(str)),
         "top_dests": sorted(top_dests.astype(str)),
-        "airports": {a: city.get(a, a) for a in top},
+        "airports": airport_info,
         "carrier_names": {c: CARRIER_NAMES.get(c, c) for c in categories[0]},
         "routes": routes,
-        "late_by_hour": {int(h): round(float(v), 4) for h, v in late_by_hour.items()},
         "n_train": int(len(y_train)), "n_test": int(len(y_test)),
         "late_train": float(y_train.mean()), "late_test": float(y_test.mean()),
         "metrics_full_test": metrics,

@@ -3,719 +3,731 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Will My Flight Be Late? | Flight Delay Project</title>
+<title>Flight Delay Predictor | CPSC 375</title>
 <style>
 :root{
-  --bg:#f5f4f0; --card:#ffffff; --ink:#14181f; --ink2:#3a3a38; --muted:#6b6a66; --line:#e6e5e1; --line2:#d6d4ce;
-  --navy:#0b1a30; --navy2:#13284a;
-  --a:#2a78d6; --a-soft:#e8f1fc; --b:#7c5cd6; --b-soft:#efeafc;
-  --good:#1baf7a; --mid:#e0a100; --bad:#d64545; --up:#eb6834;
-  --mono:"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",Menlo,monospace;
-  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
-  --radius:16px; --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -8px rgba(16,24,40,.12);
+  --bg:#f7f8fa; --surface:#fff; --subtle:#f9fafb; --muted:#f2f4f7;
+  --border:#eaecf0; --border-2:#d0d5dd;
+  --text:#101828; --text-2:#344054; --text-3:#667085; --text-4:#98a2b3;
+  --a:#2563eb; --a-50:#eff4ff; --b:#7c3aed; --b-50:#f5f3ff;
+  --up:#c4320a; --up-50:#fef6ee; --down:#067647; --down-50:#ecfdf3;
+  --font:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+  --shadow-lg:0 12px 16px -4px rgba(16,24,40,.08),0 4px 6px -2px rgba(16,24,40,.03);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
-button,select,input{font:inherit;color:inherit}
-a{color:var(--a)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.container{max-width:1200px;margin:0 auto;padding:0 32px}
+h1,h2,h3,h4{margin:0;letter-spacing:-.02em;color:var(--text)}
 
-/* nav */
-nav{position:sticky;top:0;z-index:20;background:rgba(11,26,48,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
-nav .wrap{display:flex;align-items:center;gap:28px;height:58px}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;letter-spacing:.2px;text-decoration:none}
-.brand svg{width:22px;height:22px}
-nav .links{display:flex;gap:4px;margin-left:auto}
-nav .links a{color:#c6d0de;text-decoration:none;font-size:14.5px;padding:7px 12px;border-radius:8px}
-nav .links a:hover{background:rgba(255,255,255,.08);color:#fff}
+/* ---------- header ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.9);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--border)}
+.topbar .container{height:64px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:650;font-size:16px;color:var(--text);text-decoration:none}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:var(--text);display:grid;place-items:center}
+.vr{width:1px;height:20px;background:var(--border-2)}
+.course{color:var(--text-3);font-size:14px}
+.topnav{margin-left:auto;display:flex;gap:2px}
+.topnav a{color:var(--text-2);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:6px}
+.topnav a:hover{background:var(--muted);color:var(--text)}
 
-/* hero */
-.hero{background:radial-gradient(1200px 500px at 85% -10%,#1d4a86 0%,transparent 60%),linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:36px 0 96px;position:relative;overflow:hidden}
-.hero .kicker{font-family:var(--mono);font-size:13px;letter-spacing:2px;color:#8fb6ea;text-transform:uppercase}
-.hero h1{font-size:clamp(32px,3.8vw,50px);line-height:1.05;margin:10px 0 12px;letter-spacing:-1.2px;max-width:1000px;font-weight:750}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7fb3f5,#b9a4f5);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p.lede{font-size:18px;color:#c6d0de;max-width:700px;margin:0}
-.hero .by{margin-top:18px;color:#8ea0b8;font-size:14.5px}
-.stats{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
-.stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px 18px;min-width:160px}
-.stat b{display:block;font-size:24px;font-family:var(--mono);font-weight:600;letter-spacing:-.5px}
-.stat span{font-size:13.5px;color:#a9b7ca}
-.plane-path{position:absolute;right:-40px;top:40px;width:560px;opacity:.5;pointer-events:none}
+/* ---------- hero ---------- */
+.hero{padding:56px 0 32px;background:radial-gradient(circle at 1px 1px,#dfe3ea 1px,transparent 0) 0 0/22px 22px;position:relative}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(247,248,250,.2),var(--bg) 92%);pointer-events:none}
+.hero .container{position:relative;z-index:1}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-2);background:#fff;border-radius:999px;padding:4px 12px 4px 6px;font-size:13px;color:var(--text-2);font-weight:500;box-shadow:var(--shadow-sm)}
+.pill b{background:var(--a-50);color:var(--a);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600}
+.hero h1{font-size:48px;line-height:1.1;font-weight:700;margin:18px 0 14px;max-width:760px}
+.hero p{font-size:18px;color:var(--text-3);max-width:680px;margin:0}
+.hero p.by{font-size:14px;margin-top:14px;color:var(--text-4);max-width:none}
+.kpis{margin-top:32px;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-sm)}
+.kpi{padding:18px 22px;border-left:1px solid var(--border)}
+.kpi:first-child{border-left:0}
+.kpi .v{font-size:28px;font-weight:650;letter-spacing:-.02em}
+.kpi .l{font-size:13.5px;color:var(--text-3);margin-top:2px}
 
-/* sections */
-section{padding:72px 0 8px}
-.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap}
-.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:2px;text-transform:uppercase;color:var(--a);font-weight:600}
-h2{font-size:32px;letter-spacing:-.6px;margin:6px 0 4px;line-height:1.15}
-.sub{color:var(--muted);margin:0;max-width:720px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+/* ---------- generic ---------- */
+section{padding:28px 0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-sm)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.card-h h2{font-size:18px;font-weight:650}
+.card-h p{margin:2px 0 0;color:var(--text-3);font-size:14px}
+.sec-title{margin:24px 0 16px}
+.sec-title .eyebrow{font-size:13px;font-weight:600;color:var(--a)}
+.sec-title h2{font-size:30px;font-weight:700;margin-top:4px}
+.sec-title p{color:var(--text-3);margin:6px 0 0;max-width:720px;font-size:16px}
+.btn{border:1px solid var(--border-2);background:#fff;border-radius:8px;padding:7px 12px;font-size:13.5px;font-weight:550;color:var(--text-2);box-shadow:var(--shadow-sm);white-space:nowrap}
+.btn:hover{background:var(--subtle);color:var(--text)}
+.btn-ghost{border-color:transparent;box-shadow:none;background:transparent;color:var(--text-3)}
+.btn-ghost:hover{background:var(--muted)}
 
-/* predictor */
-#predict{margin-top:-72px;padding-top:0;position:relative;z-index:2}
-.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px}
-.howto div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;color:#dbe3ee;font-size:14.5px;display:flex;gap:10px;align-items:center}
-.howto b{flex:0 0 26px;height:26px;border-radius:50%;background:#7fb3f5;color:var(--navy);display:grid;place-items:center;font-family:var(--mono);font-size:13px}
-.plain{font-size:15px;color:var(--ink2);margin-top:6px}
-.keyrow{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:-6px 0 12px}
-.keyrow span{display:inline-flex;align-items:center;gap:6px}
-.gloss{margin:16px 0 0;padding:14px 16px;background:#f7f7f4;border-radius:12px;font-size:14px;color:var(--ink2);display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
-.gloss dt{font-weight:700}
-.gloss dd{margin:0;color:var(--muted)}
-.presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-.presets .lbl{color:#c6d0de;font-size:14px;margin-right:4px}
-.chip{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;transition:.15s}
-.chip:hover{background:rgba(255,255,255,.18)}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.pass{overflow:hidden}
-.pass-top{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;color:#fff}
-.pass.A .pass-top{background:linear-gradient(90deg,#1f63b8,var(--a))}
-.pass.B .pass-top{background:linear-gradient(90deg,#5d40b8,var(--b))}
-.pass-top .tag{font-family:var(--mono);letter-spacing:2px;font-size:13px;font-weight:700}
-.pass-top button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:8px;padding:5px 11px;font-size:13px;cursor:pointer}
-.pass-top button:hover{background:rgba(255,255,255,.28)}
-.route{display:flex;align-items:center;gap:14px;padding:20px 22px 6px}
-.route .ap{flex:1;min-width:0}
-.route .ap.r{text-align:right}
-.route .code{font-family:var(--mono);font-size:44px;font-weight:700;letter-spacing:1px;line-height:1}
-.route .city{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.route .mid{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:12.5px;font-family:var(--mono)}
-.route .mid svg{width:96px;height:22px}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;padding:14px 22px 4px}
-.field{display:flex;flex-direction:column;gap:5px;min-width:0}
-.field.full{grid-column:1/-1}
-.field label{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600}
-select,input[type=number]{appearance:none;background:#fafaf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b6a66' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line2);border-radius:10px;padding:10px 34px 10px 12px;font-size:15.5px;width:100%;cursor:pointer}
-input[type=number]{background-image:none;padding-right:12px;cursor:text}
-select:focus,input:focus,button:focus-visible{outline:2px solid var(--a);outline-offset:1px}
-.airports{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
-.swap{border:1px solid var(--line2);background:#fff;border-radius:10px;width:42px;height:44px;cursor:pointer;display:grid;place-items:center}
-.swap:hover{background:#f0efeb}
-.seg{display:flex;background:#f0efeb;border-radius:10px;padding:3px;gap:2px}
-.seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:8px 0;font-size:14px;cursor:pointer;color:var(--ink2);font-weight:500;min-width:0}
-.seg button:hover{background:rgba(255,255,255,.6)}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:650}
-.pass.A .seg button.on{color:var(--a)} .pass.B .seg button.on{color:var(--b)}
-.timebox{display:flex;align-items:center;gap:14px}
-.timebox .t{font-family:var(--mono);font-size:22px;font-weight:600;min-width:98px}
-input[type=range]{flex:1;accent-color:var(--a);height:28px;cursor:pointer}
-.pass.B input[type=range]{accent-color:var(--b)}
-.tod{font-size:12px;color:var(--a);margin-left:8px;white-space:nowrap;letter-spacing:1px}
-.pass.B .tod{color:var(--b)}
-.perf{border-top:1px dashed var(--line2);margin:18px 0 0;position:relative}
-.perf:before,.perf:after{content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
-.perf:before{left:-11px} .perf:after{right:-11px}
-.result{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:center;padding:18px 22px 22px}
-.gauge{position:relative;width:220px;height:150px}
-.gauge svg{width:220px;height:132px;overflow:visible}
-.gauge .pct{position:absolute;left:0;right:0;top:62px;text-align:center;font-family:var(--mono);font-size:44px;font-weight:700;letter-spacing:-1.5px;line-height:1}
-.gauge .pct small{font-size:22px}
-.gauge .cap{position:absolute;left:0;right:0;top:128px;text-align:center;font-size:12px;color:var(--muted);letter-spacing:.5px}
-.verdict{font-weight:700;font-size:20px;line-height:1.2}
-.verdict .pill{display:inline-block;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:#fff;vertical-align:3px;margin-right:6px}
-.routeinfo{color:var(--muted);font-size:14px;margin-top:8px}
-.routeinfo b{color:var(--ink2);font-weight:600}
-.carriers{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-.carriers span{font-family:var(--mono);font-size:12px;background:#f0efeb;border-radius:6px;padding:2px 7px;color:var(--ink2);cursor:pointer}
-.carriers span:hover{background:#e4e2dc}
-.carriers span.cur{background:var(--ink);color:#fff}
-.warn{color:#a35a00;font-size:13.5px;margin-top:6px}
+/* ---------- compare workspace ---------- */
+.examples{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.examples span{font-size:13px;color:var(--text-3);margin-right:2px}
+.cols{display:grid;grid-template-columns:1fr 1fr}
+.col{padding:22px 24px 24px;min-width:0;position:relative}
+.col+.col{border-left:1px solid var(--border)}
+.col-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.flight-tag{display:flex;align-items:center;gap:10px;font-weight:650;font-size:16px}
+.flight-tag i{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px;font-weight:700;background:var(--c)}
+.flight-tag small{font-weight:500;color:var(--text-3);font-size:13.5px}
+.lbl{display:block;font-size:13px;font-weight:550;color:var(--text-2);margin-bottom:6px}
+.lbl .aux{font-weight:400;color:var(--text-4);margin-left:6px}
+.row{margin-top:16px}
+.route{display:grid;grid-template-columns:1fr 36px 1fr;gap:8px;align-items:end}
+.swap{width:36px;height:42px;border:1px solid var(--border-2);border-radius:8px;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow-sm);color:var(--text-3)}
+.swap:hover{background:var(--subtle);color:var(--text)}
 
-/* compare banner */
-.compare{margin-top:20px;display:flex;align-items:center;gap:22px;padding:20px 26px;flex-wrap:wrap}
-.compare .big{font-size:24px;font-weight:700;letter-spacing:-.3px;flex:1;min-width:280px;line-height:1.25}
-.compare .big .A{color:var(--a)} .compare .big .B{color:var(--b)}
-.bars2{flex:0 0 340px;display:flex;flex-direction:column;gap:8px}
-.bar2{display:grid;grid-template-columns:70px 1fr 52px;align-items:center;gap:10px;font-size:14px}
-.bar2 .track{height:14px;background:#f0efeb;border-radius:999px;overflow:hidden}
-.bar2 .fill{height:100%;border-radius:999px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.bar2 .v{font-family:var(--mono);font-weight:600;text-align:right}
-.bar2 .n{font-weight:650}
+/* combobox */
+.combo{position:relative;min-width:0}
+.combo-field{position:relative}
+.combo input{width:100%;height:42px;border:1px solid var(--border-2);border-radius:8px;padding:0 34px 0 12px;background:#fff;box-shadow:var(--shadow-sm);outline:none;font-size:15px;cursor:pointer}
+.combo.open input{cursor:text}
+.combo input:focus{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 14%,transparent)}
+.combo-display{position:absolute;inset:0 34px 0 12px;display:flex;align-items:center;gap:8px;pointer-events:none;white-space:nowrap;overflow:hidden}
+.combo-display b{font-weight:650;font-size:15px}
+.combo-display span{color:var(--text-3);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.combo.open .combo-display{display:none}
+.combo-caret{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text-4)}
+.combo-list{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:max(100%,340px);max-height:320px;overflow:auto;margin:0;padding:4px;list-style:none;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg)}
+.combo-list li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:14px}
+.combo-list li b{font-weight:650}
+.combo-list li span{color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.combo-list li em{font-style:normal;color:var(--text-4);font-size:12.5px}
+.combo-list li.active{background:var(--muted)}
+.combo-list li.sel b{color:var(--c)}
+.combo-list li.empty{display:block;color:var(--text-3);cursor:default}
 
-/* explain */
-.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;margin-top:20px}
-.panel{padding:22px 24px}
-.panel h3{margin:0 0 2px;font-size:19px;letter-spacing:-.2px}
-.panel .note{color:var(--muted);font-size:13.5px;margin:0 0 14px}
-table.factors{width:100%;border-collapse:collapse;font-size:14.5px}
-table.factors th{text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0 8px 8px;border-bottom:1px solid var(--line)}
-table.factors td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-table.factors tr:last-child td{border-bottom:0}
-table.factors td.f{color:var(--muted);font-size:13.5px;width:92px}
+.distance{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--text-3)}
+.distance b{color:var(--text);font-weight:600}
+.distance svg{color:var(--text-4);flex:0 0 auto}
+
+/* airline chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--border-2);background:#fff;border-radius:8px;padding:6px 10px;font-size:14px;display:flex;gap:6px;align-items:baseline;box-shadow:var(--shadow-sm)}
+.chips button em{font-style:normal;color:var(--text-4);font-size:12.5px}
+.chips button:hover{background:var(--subtle)}
+.chips button[aria-checked=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 7%,#fff);color:var(--c);font-weight:600;box-shadow:0 0 0 1px var(--c)}
+.chips button[aria-checked=true] em{color:var(--c);opacity:.75}
+
+/* segmented */
+.seg{display:flex;background:var(--muted);border-radius:8px;padding:3px;gap:2px}
+.seg button{flex:1;min-width:0;border:0;background:transparent;border-radius:6px;padding:7px 0;font-size:13.5px;font-weight:500;color:var(--text-3)}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(16,24,40,.1),0 1px 2px rgba(16,24,40,.06)}
+
+/* slider */
+.time-h{display:flex;align-items:baseline;justify-content:space-between}
+.time-v{font-size:15px;font-weight:650}
+.time-v small{font-weight:500;color:var(--text-3);margin-left:6px;font-size:13px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:4px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--c) var(--pct),var(--muted) var(--pct))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--c);margin-top:-7px;box-shadow:0 1px 3px rgba(16,24,40,.2)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--muted)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--c)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--c)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--text-4);margin-top:2px}
+
+/* result */
+.result{margin-top:22px;border:1px solid var(--border);border-radius:12px;background:var(--subtle);padding:18px 20px}
+.res-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.res-pct{font-size:56px;line-height:1;font-weight:700;letter-spacing:-.03em}
+.res-pct small{font-size:28px;font-weight:600;margin-left:1px}
+.res-cap{font-size:13.5px;color:var(--text-3);margin-top:6px}
+.res-right{text-align:right}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.res-plain{font-size:14px;color:var(--text-2);margin-top:8px;max-width:280px;margin-left:auto}
+.meter{position:relative;margin:34px 0 4px;height:8px;border-radius:4px;background:linear-gradient(90deg,#d1fadf 0 25%,#fef0c7 25% 41.6%,#fee4d4 41.6% 66.6%,#fee4e2 66.6% 100%)}
+.meter .mk{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 3px rgba(16,24,40,.3);transition:left .5s cubic-bezier(.2,.8,.2,1),background .3s}
+.meter .avg{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--text-2);border-radius:1px}
+.meter .avgl{position:absolute;top:-24px;transform:translateX(-50%);font-size:11.5px;font-weight:600;color:var(--text-2);white-space:nowrap}
+.meter-scale{position:relative;height:16px;font-size:11.5px;color:var(--text-4)}
+.meter-scale span{position:absolute;transform:translateX(-50%)}
+.meter-scale span:first-child{transform:none}
+.meter-scale span:last-child{transform:translateX(-100%)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 0;border-top:1px solid var(--border);padding-top:14px}
+.facts div{padding:0 12px;border-left:1px solid var(--border);min-width:0}
+.facts div:first-child{padding-left:0;border-left:0}
+.facts dt{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.facts dd{margin:2px 0 0;font-weight:650;font-size:16px}
+.facts dd small{display:block;font-weight:400;color:var(--text-4);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* summary */
+.summary{display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:center;padding:20px 24px;border-top:1px solid var(--border);background:var(--subtle);border-radius:0 0 12px 12px}
+.summary .headline{font-size:20px;font-weight:650;letter-spacing:-.01em}
+.summary .headline .A{color:var(--a)} .summary .headline .B{color:var(--b)}
+.summary .sub{font-size:14px;color:var(--text-3);margin-top:4px}
+.hbar{display:grid;grid-template-columns:64px 1fr 44px;gap:10px;align-items:center;font-size:13.5px;margin:6px 0}
+.hbar .t{height:8px;border-radius:4px;background:var(--muted);overflow:hidden}
+.hbar .f{height:100%;border-radius:4px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.hbar .v{text-align:right;font-weight:650}
+
+/* ---------- analysis ---------- */
+.grid-2{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.panel{padding:20px 24px 24px}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text-3);margin:0 0 6px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+table{border-collapse:collapse;width:100%}
+.ftable th{font-size:12px;font-weight:600;color:var(--text-3);text-align:left;padding:10px 8px;border-bottom:1px solid var(--border)}
+.ftable td{padding:10px 8px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle}
+.ftable td.k{color:var(--text-3);width:100px;white-space:nowrap}
+.ftable tr:last-child td{border-bottom:0}
 .fx{display:flex;align-items:center;gap:8px}
 .fx .val{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mult{font-family:var(--mono);font-size:13px;font-weight:600;padding:2px 7px;border-radius:6px;min-width:56px;text-align:center}
-.mult.up{background:#fdece4;color:#b8461a}
-.mult.down{background:#e2f5ee;color:#0f7a54}
-.mult.ref{background:#f0efeb;color:var(--muted)}
-.mini{width:70px;height:10px;flex:0 0 70px}
-tr.total td{font-weight:700;font-size:15.5px;padding-top:12px}
-tr.total td .p{font-family:var(--mono)}
-.legend{display:flex;gap:16px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-#hourChart{width:100%;height:auto;display:block;cursor:crosshair}
-.hint{font-size:13px;color:var(--muted);margin-top:8px}
-.tip{font-family:var(--mono);font-size:12px}
+.fx .val small{color:var(--text-4);margin-left:6px;font-size:12px}
+.mult{font-size:12.5px;font-weight:600;padding:2px 6px;border-radius:6px;min-width:50px;text-align:center}
+.mult.up{background:var(--up-50);color:var(--up)} .mult.down{background:var(--down-50);color:var(--down)} .mult.ref{background:var(--muted);color:var(--text-3)}
+.ftable tr.total td{font-weight:650;font-size:15px;border-top:1px solid var(--border-2)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--text-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#hourChart{width:100%;height:auto;display:block;cursor:crosshair;margin-top:6px}
+.hint{font-size:13px;color:var(--text-3);margin-top:6px}
 
-/* model */
-.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:8px}
-.step{padding:18px;position:relative}
-.step .n{font-family:var(--mono);font-size:12px;color:var(--a);font-weight:700;letter-spacing:1px}
-.step h4{margin:6px 0 4px;font-size:16px}
-.step p{margin:0;color:var(--muted);font-size:14px}
-.metrics{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:20px}
-.mtable{width:100%;border-collapse:collapse;font-size:15px}
-.mtable th,.mtable td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right}
+/* ---------- model ---------- */
+.steps{display:grid;grid-template-columns:repeat(5,1fr)}
+.step{padding:18px 20px;border-left:1px solid var(--border)}
+.step:first-child{border-left:0}
+.step .n{width:24px;height:24px;border-radius:50%;background:var(--muted);color:var(--text-2);display:grid;place-items:center;font-size:12px;font-weight:700}
+.step h4{font-size:14.5px;margin:10px 0 2px;font-weight:650}
+.step p{margin:0;font-size:13.5px;color:var(--text-3)}
+.mtable th,.mtable td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:right;font-size:14px}
+.mtable th{font-size:12px;font-weight:600;color:var(--text-3)}
 .mtable th:first-child,.mtable td:first-child{text-align:left}
-.mtable th{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600}
-.mtable td{font-family:var(--mono);white-space:nowrap}
-.mtable td:first-child{font-family:var(--sans);font-weight:600}
-.mtable tr.win td{background:#f3f8fe}
-.mtable .cellbar{display:inline-block;height:6px;border-radius:3px;background:var(--a);margin-left:8px;vertical-align:middle;opacity:.8}
-.callouts{display:flex;flex-direction:column;gap:12px}
-.callout{padding:16px 18px;border-left:4px solid var(--a);background:#fff;border-radius:0 12px 12px 0;border:1px solid var(--line);border-left-width:4px}
-.callout b{display:block;margin-bottom:2px}
-.callout span{color:var(--muted);font-size:14.5px}
+.mtable td:first-child{font-weight:550}
+.mtable tr.win td{background:var(--a-50)}
+.mtable tr.win td:first-child{box-shadow:inset 3px 0 0 var(--a)}
+.tag{font-size:11.5px;font-weight:600;color:var(--a);background:#fff;border:1px solid #c7d7fe;border-radius:999px;padding:1px 7px;margin-left:6px}
+.gloss{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0 0;font-size:13.5px}
+.gloss dt{font-weight:600;color:var(--text-2)} .gloss dd{margin:0;color:var(--text-3)}
+.notes{display:flex;flex-direction:column;gap:12px}
+.note{padding:16px 18px}
+.note h4{font-size:15px;font-weight:650;margin-bottom:4px}
+.note p{margin:0;font-size:14px;color:var(--text-3)}
 
-/* explorer */
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tabs button{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:7px 15px;font-size:14px;cursor:pointer}
-.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* ---------- factors ---------- */
+.tabs{display:flex;background:var(--muted);border-radius:8px;padding:3px;gap:2px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;border-radius:6px;padding:6px 12px;font-size:13.5px;font-weight:500;color:var(--text-3)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(16,24,40,.1)}
 #orChart{width:100%;display:block}
-.findings{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
-.finding{padding:20px}
-.finding .num{font-family:var(--mono);font-size:34px;font-weight:700;letter-spacing:-1px}
-.finding p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.findings{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px}
+.finding{padding:20px 22px}
+.finding .v{font-size:32px;font-weight:700;letter-spacing:-.02em}
+.finding p{margin:4px 0 0;font-size:14px;color:var(--text-3)}
 
-/* gallery */
-.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.thumb{cursor:zoom-in;overflow:hidden;padding:0;display:flex;flex-direction:column;border:1px solid var(--line);background:#fff;border-radius:14px;text-align:left;transition:transform .15s,box-shadow .15s}
-.thumb:hover{transform:translateY(-2px);box-shadow:0 10px 28px -10px rgba(16,24,40,.25)}
-.thumb .img{aspect-ratio:4/3;background:#fff center/contain no-repeat;margin:10px}
-.thumb .t{padding:10px 14px 12px;font-size:13.5px;font-weight:600;border-top:1px solid var(--line)}
-.lightbox{position:fixed;inset:0;background:rgba(8,14,26,.88);display:none;align-items:center;justify-content:center;z-index:100;padding:40px;flex-direction:column;gap:14px}
+/* ---------- figures ---------- */
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.thumb{padding:0;text-align:left;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow-sm);transition:box-shadow .15s,transform .15s}
+.thumb:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.thumb .img{aspect-ratio:4/3;margin:12px;background:#fff center/contain no-repeat}
+.thumb .t{padding:10px 14px;border-top:1px solid var(--border);font-size:13.5px;font-weight:550;color:var(--text-2)}
+.lightbox{position:fixed;inset:0;z-index:100;background:rgba(16,24,40,.8);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:48px}
 .lightbox.on{display:flex}
-.lightbox img{max-width:min(1200px,100%);max-height:calc(100vh - 140px);background:#fff;border-radius:12px;padding:14px}
+.lightbox img{max-width:min(1200px,100%);max-height:calc(100vh - 140px);background:#fff;border-radius:12px;padding:16px}
 .lightbox .cap{color:#fff;font-weight:600}
-.lightbox .x{position:absolute;top:18px;right:24px;background:none;border:0;color:#fff;font-size:34px;cursor:pointer}
-.lightbox .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:0;color:#fff;width:48px;height:48px;border-radius:50%;font-size:22px;cursor:pointer}
-.lightbox .prev{left:20px} .lightbox .next{right:20px}
+.lightbox button{position:absolute;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:50%;width:44px;height:44px;font-size:22px}
+.lightbox .x{top:20px;right:24px}
+.lightbox .prev{left:24px;top:50%} .lightbox .next{right:24px;top:50%}
 
-footer{margin-top:80px;background:var(--navy);color:#a9b7ca;padding:36px 0;font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
-footer b{color:#fff}
+footer{margin-top:48px;border-top:1px solid var(--border);background:#fff}
+footer .container{display:flex;justify-content:space-between;gap:24px;padding-top:24px;padding-bottom:24px;font-size:13.5px;color:var(--text-3);flex-wrap:wrap}
 
-@media (max-width:1000px){
-  .howto{grid-template-columns:1fr}
-  .duo,.grid2,.metrics{grid-template-columns:1fr}
-  .pipeline{grid-template-columns:1fr 1fr}
+@media (max-width:1040px){
+  .cols,.grid-2,.summary{grid-template-columns:1fr}
+  .col+.col{border-left:0;border-top:1px solid var(--border)}
+  .steps{grid-template-columns:1fr 1fr}
+  .step{border-left:0;border-top:1px solid var(--border)}
   .findings,.gallery{grid-template-columns:1fr 1fr}
-  .bars2{flex-basis:100%}
-  nav .links{display:none}
+  .topnav{display:none}
 }
-@media (max-width:560px){
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .stat{min-width:0;padding:8px 12px}
-  .stat b{font-size:20px}
-  .hero p.lede{font-size:16px}
-  .route .code{font-size:34px}
-  .seg button{font-size:13px}
-  .result{grid-template-columns:1fr;justify-items:center;text-align:center}
-  .form{grid-template-columns:1fr}
+@media (max-width:640px){
+  .container{padding:0 16px}
+  .hero{padding-top:32px}
+  .hero h1{font-size:32px}
+  .hero p{font-size:16px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi{padding:14px 16px}
+  .kpi .v{font-size:22px}
+  .kpi:nth-child(3){border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--border)}
+  .col{padding:18px 16px}
+  .facts{grid-template-columns:1fr 1fr;gap:12px 0}
+  .facts div:nth-child(3){border-left:0;padding-left:0}
+  .findings,.gallery{grid-template-columns:1fr}
+  .course,.vr{display:none}
+  .res-pct{font-size:46px}
+  .seg button{font-size:12.5px}
+  .combo-display span{display:none}
+  .distance{font-size:12.5px}
 }
 </style>
 </head>
 <body>
 
-<nav><div class="wrap">
-  <a class="brand" href="#top">
-    <svg viewBox="0 0 24 24" fill="none"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" fill="#7fb3f5"/></svg>
+<header class="topbar"><div class="container">
+  <a class="logo" href="#top">
+    <span class="logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg></span>
     Flight Delay Predictor
   </a>
-  <div class="links">
-    <a href="#predict">Compare flights</a>
-    <a href="#why">Why</a>
-    <a href="#model">Model</a>
-    <a href="#factors">Factors</a>
-    <a href="#figures">Figures</a>
-  </div>
-</div></nav>
+  <span class="vr"></span><span class="course">CPSC 375 · Final Project</span>
+  <nav class="topnav">
+    <a href="#compare">Compare</a><a href="#analysis">Analysis</a><a href="#model">Model</a><a href="#factors">Factors</a><a href="#figures">Figures</a>
+  </nav>
+</div></header>
 
-<header class="hero" id="top">
-  <svg class="plane-path" viewBox="0 0 560 300" fill="none">
-    <path d="M10 280 C 160 260, 260 120, 540 30" stroke="#5f8fd0" stroke-width="1.5" stroke-dasharray="4 8"/>
-    <circle cx="10" cy="280" r="5" fill="#5f8fd0"/><circle cx="540" cy="30" r="5" fill="#b9a4f5"/>
-  </svg>
-  <div class="wrap">
-    <div class="kicker">CPSC 375 · Final project</div>
-    <h1>Pick the flight that's <em>less likely to be late.</em></h1>
-    <p class="lede">Our logistic regression estimates the chance a U.S. flight arrives 15+ minutes late, using only what you know when you book: airline, airports, departure time, day and season.</p>
-    <div class="by">Gary Bennet Samuel &amp; Jude Arant · Data: BTS Reporting Carrier On-Time Performance, Sep 2025 – Aug 2026</div>
-    <div class="stats">
-      <div class="stat"><b id="sFlights">6.9M</b><span>completed flights analyzed</span></div>
-      <div class="stat"><b id="sRecall">80%</b><span>of late flights flagged in advance</span></div>
-      <div class="stat"><b id="sAuc">0.69</b><span>ROC-AUC (0.5 = guessing)</span></div>
-      <div class="stat"><b>3×</b><span>higher odds for a 4–8 PM departure</span></div>
+<div class="hero" id="top"><div class="container">
+  <span class="pill"><b>Logistic regression</b> Trained on U.S. domestic flights, Sep 2025 – Aug 2026</span>
+  <h1>Pick the flight that's less likely to arrive late.</h1>
+  <p>Compare any two real routes. The model estimates each flight's chance of arriving 15+ minutes late using only what you know when booking.</p>
+  <div class="kpis" id="kpis"></div>
+  <p class="by">Gary Bennet Samuel &amp; Jude Arant · Data: Bureau of Transportation Statistics, Reporting Carrier On-Time Performance</p>
+</div></div>
+
+<main class="container">
+
+<section id="compare" style="padding-top:8px">
+  <div class="card">
+    <div class="card-h">
+      <div><h2>Compare two flights</h2><p>Choose a route, airline and time for each flight. Results update instantly.</p></div>
+      <div class="examples" id="examples"><span>Examples</span></div>
     </div>
-<div style="height:22px"></div>
-  <div class="howto" aria-label="How to use this page">
-    <div><b>1</b><span>Set up two flights you're choosing between: airline, airports, time, day and season.</span></div>
-    <div><b>2</b><span>Each card shows that flight's chance of arriving 15+ minutes late. Lower is better.</span></div>
-    <div><b>3</b><span>Scroll down to see why, and which departure time is safest.</span></div>
+    <div class="cols"><div class="col" id="colA"></div><div class="col" id="colB"></div></div>
+    <div class="summary" id="summary" aria-live="polite"></div>
   </div>
-  <div class="presets" id="presets"><span class="lbl">Or start from an example:</span></div>
-  </div>
-</header>
-
-<main class="wrap">
-
-<section id="predict">
-  <div class="duo">
-    <div class="card pass A" id="passA"></div>
-    <div class="card pass B" id="passB"></div>
-  </div>
-  <div class="card compare" id="compare"></div>
 </section>
 
-<section id="why" style="padding-top:28px">
-  <div class="grid2">
-    <div class="card panel">
-      <h3>Why these numbers?</h3>
-      <p class="note" id="refNote"></p>
-      <div class="keyrow"><span><span class="mult up">×1.50</span> makes a delay more likely</span><span><span class="mult down">×0.70</span> makes a delay less likely</span><span><span class="mult ref">×1.00</span> no effect</span></div>
-      <table class="factors" id="factorTable"></table>
+<section id="analysis">
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-h"><div><h2>What's driving each estimate</h2><p id="refNote"></p></div></div>
+      <div class="panel">
+        <div class="key"><span><span class="mult up">×1.50</span> raises the odds of a delay</span><span><span class="mult down">×0.70</span> lowers them</span><span><span class="mult ref">×1.00</span> no effect</span></div>
+        <table class="ftable" id="factorTable"></table>
+      </div>
     </div>
-    <div class="card panel">
-      <h3>Best time to fly</h3>
-      <p class="note">Same flights, every possible departure hour. Lower on the chart is better. <b>Click anywhere on the chart</b> to move the closest flight to that hour.</p>
-      <div class="legend" id="hourLegend"></div>
-      <svg id="hourChart" viewBox="0 0 520 300"></svg>
-      <div class="hint" id="hourHint"></div>
+    <div class="card">
+      <div class="card-h"><div><h2>Best time to depart</h2><p>Same flights at every departure hour. Lower is better. Click the chart to move a flight.</p></div><div class="legend" id="hourLegend"></div></div>
+      <div class="panel"><svg id="hourChart" viewBox="0 0 540 300" role="img" aria-label="Chance of arriving late by departure hour"></svg><div class="hint" id="hourHint"></div></div>
     </div>
   </div>
 </section>
 
 <section id="model">
-  <div class="sec-head">
-    <div>
-      <div class="eyebrow">How it works</div>
-      <h2>From 7 million flights to one percentage</h2>
-      <p class="sub">We trained on Sep 2025 – Jun 2026 and tested on Jul – Aug 2026, so the model is always predicting months it has never seen.</p>
-    </div>
+  <div class="sec-title"><div class="eyebrow">How it works</div><h2>From millions of flights to one probability</h2>
+    <p>We trained on Sep 2025 – Jun 2026 and tested on Jul – Aug 2026, so every reported score is on months the model never saw.</p></div>
+  <div class="card steps">
+    <div class="step"><span class="n">1</span><h4>Collect</h4><p>BTS on-time records for every reporting-carrier domestic flight.</p></div>
+    <div class="step"><span class="n">2</span><h4>Clean</h4><p>Drop cancelled and diverted flights. Target: arrived 15+ minutes late.</p></div>
+    <div class="step"><span class="n">3</span><h4>Encode</h4><p>Airline, 30 busiest airports, hour, day, season (one-hot) and distance.</p></div>
+    <div class="step"><span class="n">4</span><h4>Train</h4><p id="stepTrain">Logistic regression with balanced class weights.</p></div>
+    <div class="step"><span class="n">5</span><h4>Calibrate</h4><p>Undo the class-weight shift to report a real-world probability.</p></div>
   </div>
-  <div class="pipeline">
-    <div class="card step"><div class="n">01 · DATA</div><h4>BTS on-time data</h4><p>12 months of every domestic flight by the reporting carriers.</p></div>
-    <div class="card step"><div class="n">02 · CLEAN</div><h4>Completed flights</h4><p>Cancelled and diverted flights dropped. Target: arrived 15+ min late.</p></div>
-    <div class="card step"><div class="n">03 · INPUTS</div><h4>Booking-time only</h4><p>Airline, 30 busiest airports (+ Other), hour, day, season, distance.</p></div>
-    <div class="card step"><div class="n">04 · MODEL</div><h4>Logistic regression</h4><p>Balanced class weights, 106 one-hot features, 5.7M training flights.</p></div>
-    <div class="card step"><div class="n">05 · OUTPUT</div><h4>Chance of delay</h4><p>Undo the class-weight shift to get a real-world probability.</p></div>
-  </div>
-  <div class="metrics">
-    <div class="card panel">
-      <h3>Model comparison</h3>
-      <p class="note">Same 100,000 test flights for all three models (Jul – Aug 2026). Higher is better.</p>
-      <table class="mtable" id="mtable"></table>
-      <dl class="gloss">
-        <dt>Recall</dt><dd>Of the flights that really were late, the share the model warned about.</dd>
-        <dt>Precision</dt><dd>When the model says "late", how often it's right.</dd>
-        <dt>F1</dt><dd>One score that balances recall and precision.</dd>
-        <dt>ROC-AUC</dt><dd>How well it ranks riskier flights above safer ones. 0.5 = coin flip, 1.0 = perfect.</dd>
-      </dl>
+  <div class="grid-2" style="margin-top:20px">
+    <div class="card">
+      <div class="card-h"><div><h2>Model comparison</h2><p>Same 100,000 test flights for every model. Higher is better.</p></div></div>
+      <div class="panel" style="padding-top:8px">
+        <table class="mtable" id="mtable"></table>
+        <dl class="gloss">
+          <dt>Recall</dt><dd>Of the flights that were actually late, the share the model flagged.</dd>
+          <dt>Precision</dt><dd>When the model flags a flight, how often it really is late.</dd>
+          <dt>F1</dt><dd>A single score balancing recall and precision.</dd>
+          <dt>ROC-AUC</dt><dd>How well it ranks riskier flights above safer ones (0.5 = coin flip, 1.0 = perfect).</dd>
+        </dl>
+      </div>
     </div>
-    <div class="callouts">
-      <div class="callout"><b>Why not just use accuracy?</b><span>Always guessing "on time" is 72% accurate, but it never catches a single late flight. We compare on recall, F1 and ROC-AUC.</span></div>
-      <div class="callout" style="border-left-color:var(--b)"><b>Why logistic regression won</b><span>The effects are mostly additive (bad hour + busy airport + summer). It beat kNN on recall, F1 and ROC-AUC, and predicts 1.2M flights in under a second instead of ~70 s per 100k.</span></div>
-      <div class="callout" style="border-left-color:var(--up)"><b>Why not departure delay?</b><span>It's the best predictor (80% of late departures arrive late), but you don't know it when you book.</span></div>
-    </div>
+    <div class="notes" id="notes"></div>
   </div>
 </section>
 
 <section id="factors">
-  <div class="sec-head">
-    <div>
-      <div class="eyebrow">What drives delays</div>
-      <h2>Every factor, by its odds ratio</h2>
-      <p class="sub" id="orSub"></p>
-    </div>
-    <div class="tabs" id="orTabs"></div>
+  <div class="sec-title"><div class="eyebrow">What drives delays</div><h2>Every factor in the model</h2><p id="orSub"></p></div>
+  <div class="card">
+    <div class="card-h"><div class="tabs" role="tablist" id="orTabs"></div></div>
+    <div class="panel"><svg id="orChart" role="img" aria-label="Odds ratios"></svg></div>
   </div>
-  <div class="card panel"><svg id="orChart"></svg></div>
-  <div class="findings">
-    <div class="card finding"><div class="num" style="color:var(--up)">≈3×</div><p>higher odds of arriving late for a 4–8 PM departure compared to 7 AM. Delays snowball through the day.</p></div>
-    <div class="card finding"><div class="num" style="color:var(--good)">−27%</div><p>lower odds on Tuesday and Wednesday compared to Monday.</p></div>
-    <div class="card finding"><div class="num" style="color:var(--a)">2.3×</div><p>higher odds flying into SFO than into a smaller airport, the biggest airport effect.</p></div>
-  </div>
+  <div class="findings" id="findings"></div>
 </section>
 
 <section id="figures">
-  <div class="sec-head">
-    <div>
-      <div class="eyebrow">From the report</div>
-      <h2>Figures</h2>
-      <p class="sub">Click any figure to enlarge. Use ← → to flip through.</p>
-    </div>
-  </div>
+  <div class="sec-title"><div class="eyebrow">From the report</div><h2>Figures</h2><p>Click a figure to enlarge it. Use the arrow keys to flip through.</p></div>
   <div class="gallery" id="gallery"></div>
 </section>
 
 </main>
 
-<footer><div class="wrap">
-  <div><b>Flight Delay Project</b> · CPSC 375 · Gary Bennet Samuel &amp; Jude Arant</div>
-  <div>Everything on this page runs offline in your browser, using the coefficients from <code>03_modeling.ipynb</code>.</div>
+<footer><div class="container">
+  <span>Flight Delay Project · CPSC 375 · Gary Bennet Samuel &amp; Jude Arant</span>
+  <span>Runs entirely in your browser from the model fitted in <code>03_modeling.ipynb</code>.</span>
 </div></footer>
 
-<div class="lightbox" id="lightbox">
-  <button class="x" aria-label="Close">×</button>
-  <button class="nav prev" aria-label="Previous">‹</button>
-  <img alt="">
-  <div class="cap"></div>
-  <button class="nav next" aria-label="Next">›</button>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <button class="x" aria-label="Close">×</button><button class="prev" aria-label="Previous">‹</button>
+  <img alt=""><div class="cap"></div>
+  <button class="next" aria-label="Next">›</button>
 </div>
 
 <script>
 const M = /*__MODEL__*/null;
 const FIGS = /*__FIGURES__*/[];
 
+/* ================= data helpers ================= */
 const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const SEASONS = ["Winter","Spring","Summer","Fall"];
-const SEASON_MONTHS = {Winter:"Dec–Feb",Spring:"Mar–May",Summer:"Jun–Aug",Fall:"Sep–Nov"};
+const SEASON_MONTHS = {Winter:"Dec – Feb",Spring:"Mar – May",Summer:"Jun – Aug",Fall:"Sep – Nov"};
 const HOURS = Object.keys(M.coefs.hour).sort();
-const AIRPORTS = M.top_origins.concat(M.top_dests).filter((v,i,a)=>a.indexOf(v)===i).sort();
 const OTHER = "Other";
+const COLORS = {A:"#2563eb", B:"#7c3aed"};
 const $ = (s,el=document)=>el.querySelector(s);
-const fmtPct = p => Math.round(p*100) + "%";
+const pct = p => Math.round(p*100) + "%";
+const num = n => n.toLocaleString("en-US");
 const hourLabel = h => { h=+h; return `${h%12||12}:00 ${h<12?"AM":"PM"}`; };
-const hourShort = h => { h=+h; return `${h%12||12}${h<12?"a":"p"}`; };
+const hourShort = h => { h=+h; return `${h%12||12} ${h<12?"AM":"PM"}`; };
 const carrierName = c => M.carrier_names[c] || c;
-const apName = a => a===OTHER ? "Smaller airport" : (M.airports[a] || a);
+const city = a => (M.airports[a]||[a])[0];
+const cityShort = a => city(a).split(",")[0].split("/")[0];
 const sig = z => 1/(1+Math.exp(-z));
 
-/* ---------- the model ---------- */
+// routes["ATL-LGA"] = [distance_mi, flights, share_late, [[carrier, flights, share_late], ...]]
+function route(o,d){
+  const r = M.routes[`${o}-${d}`];
+  return r && {dist:r[0], n:r[1], late:r[2], carriers:r[3].map(([c,n,late])=>({c,n,late}))};
+}
+const DESTS = {};                       // origin -> [[dest, flights], ...] busiest first
+for (const k in M.routes){ const [o,d] = k.split("-"); (DESTS[o] ||= []).push([d, M.routes[k][1]]); }
+for (const o in DESTS) DESTS[o].sort((a,b)=>b[1]-a[1]);
+const ORIGINS = Object.keys(DESTS).sort((a,b)=>M.airports[b][1]-M.airports[a][1]);
+
+/* ================= the model ================= */
 function terms(f){
-  const o = M.top_origins.includes(f.origin) ? f.origin : OTHER;
-  const d = M.top_dests.includes(f.dest) ? f.dest : OTHER;
-  const h = String(f.hour).padStart(2,"0");
+  const r = route(f.origin, f.dest);
   return {
     carrier: M.coefs.carrier[f.carrier] ?? 0,
-    origin: M.coefs.origin[o] ?? 0,
-    dest: M.coefs.dest[d] ?? 0,
-    hour: M.coefs.hour[h] ?? 0,
+    origin: M.top_origins.includes(f.origin) ? M.coefs.origin[f.origin] : 0,   // smaller airports = "Other" (baseline)
+    dest: M.top_dests.includes(f.dest) ? M.coefs.dest[f.dest] : 0,
+    hour: M.coefs.hour[String(f.hour).padStart(2,"0")] ?? 0,
     day: M.coefs.day[f.day] ?? 0,
     season: M.coefs.season[f.season] ?? 0,
-    distance: M.distance_coef * f.dist/1000,
+    distance: M.distance_coef * r.dist / 1000,
   };
 }
 function chanceLate(f){
-  const t = terms(f);
-  let z = M.intercept + M.prior_shift;
+  const t = terms(f); let z = M.intercept + M.prior_shift;
   for (const k in t) z += t[k];
   return sig(z);
 }
 function risk(p){
-  if (p < 0.15) return {label:"Low risk", color:"var(--good)", hex:"#1baf7a"};
-  if (p < 0.28) return {label:"Moderate", color:"var(--mid)", hex:"#e0a100"};
-  if (p < 0.40) return {label:"Elevated", color:"#e57a2e", hex:"#e57a2e"};
-  return {label:"High risk", color:"var(--bad)", hex:"#d64545"};
+  if (p < .15) return {label:"Low risk", c:"#079455", bg:"#ecfdf3"};
+  if (p < .25) return {label:"Moderate risk", c:"#b54708", bg:"#fffaeb"};
+  if (p < .40) return {label:"Elevated risk", c:"#c4320a", bg:"#fff6ed"};
+  return {label:"High risk", c:"#d92d20", bg:"#fef3f2"};
 }
-function routeOf(f){ return M.routes[`${f.origin}-${f.dest}`]; }
 
-/* ---------- state ---------- */
-const PRESETS = [
-  {name:"Delta ATL→LGA: Tue AM vs Sun PM",
-   A:{carrier:"DL",origin:"ATL",dest:"LGA",hour:7,day:"Tuesday",season:"Fall",dist:762},
-   B:{carrier:"DL",origin:"ATL",dest:"LGA",hour:19,day:"Sunday",season:"Summer",dist:762}},
-  {name:"JetBlue MCO→JFK vs Alaska SEA→SFO",
-   A:{carrier:"B6",origin:"MCO",dest:"JFK",hour:19,day:"Sunday",season:"Summer",dist:944},
-   B:{carrier:"AS",origin:"SEA",dest:"SFO",hour:6,day:"Wednesday",season:"Spring",dist:679}},
-  {name:"Southwest LAX→LAS: Fri 6 PM vs Wed 6 AM",
-   A:{carrier:"WN",origin:"LAX",dest:"LAS",hour:18,day:"Friday",season:"Summer",dist:236},
-   B:{carrier:"WN",origin:"LAX",dest:"LAS",hour:6,day:"Wednesday",season:"Summer",dist:236}},
-  {name:"United DEN→SFO vs DEN→SEA",
-   A:{carrier:"UA",origin:"DEN",dest:"SFO",hour:17,day:"Thursday",season:"Winter",dist:967},
-   B:{carrier:"UA",origin:"DEN",dest:"SEA",hour:17,day:"Thursday",season:"Winter",dist:1024}},
+/* ================= state ================= */
+const EXAMPLES = [
+  {name:"ATL→LGA: AM vs PM",
+   A:{carrier:"DL",origin:"ATL",dest:"LGA",hour:7,day:"Tuesday",season:"Fall"},
+   B:{carrier:"DL",origin:"ATL",dest:"LGA",hour:19,day:"Sunday",season:"Summer"}},
+  {name:"MCO→JFK vs SEA→SFO",
+   A:{carrier:"B6",origin:"MCO",dest:"JFK",hour:19,day:"Sunday",season:"Summer"},
+   B:{carrier:"AS",origin:"SEA",dest:"SFO",hour:6,day:"Wednesday",season:"Spring"}},
+  {name:"LAX→LAS: Fri vs Wed",
+   A:{carrier:"WN",origin:"LAX",dest:"LAS",hour:18,day:"Friday",season:"Summer"},
+   B:{carrier:"WN",origin:"LAX",dest:"LAS",hour:6,day:"Wednesday",season:"Summer"}},
+  {name:"DEN→SFO vs DEN→SEA",
+   A:{carrier:"UA",origin:"DEN",dest:"SFO",hour:17,day:"Thursday",season:"Winter"},
+   B:{carrier:"UA",origin:"DEN",dest:"SEA",hour:17,day:"Thursday",season:"Winter"}},
 ];
-const state = { A: {...PRESETS[0].A}, B: {...PRESETS[0].B} };
-const shown = { A: 0, B: 0 };
+const state = {A:{...EXAMPLES[0].A}, B:{...EXAMPLES[0].B}};
+const shown = {A:0, B:0};
 
-/* ---------- build flight cards ---------- */
-function opts(list, cur, labelFn){ return list.map(v=>`<option value="${v}" ${v===cur?"selected":""}>${labelFn(v)}</option>`).join(""); }
-
-function airlineOptions(f){
-  const r = routeOf(f);
-  const all = Object.keys(M.coefs.carrier).sort((a,b)=>carrierName(a).localeCompare(carrierName(b)));
-  const lab = c => `${carrierName(c)} (${c})`;
-  if (!r || !r.carriers.length) return opts(all, f.carrier, lab);
-  const flies = all.filter(c=>r.carriers.includes(c)), rest = all.filter(c=>!r.carriers.includes(c));
-  return `<optgroup label="Flies this route">${opts(flies,f.carrier,lab)}</optgroup>`
-       + (rest.length ? `<optgroup label="Other airlines">${opts(rest,f.carrier,lab)}</optgroup>` : "");
-}
-function apOptions(cur){
-  return opts(AIRPORTS, cur, a=>`${a} · ${(M.airports[a]||"").split(",")[0]}`)
-       + `<option value="${OTHER}" ${cur===OTHER?"selected":""}>Other (smaller airport)</option>`;
+// keep every flight on a real route, flown by an airline that actually flies it
+function normalize(f){
+  if (!DESTS[f.origin]) f.origin = ORIGINS[0];
+  if (!route(f.origin, f.dest)) f.dest = DESTS[f.origin][0][0];
+  const r = route(f.origin, f.dest);
+  if (!r.carriers.some(x=>x.c===f.carrier)) f.carrier = r.carriers[0].c;
+  return f;
 }
 
-function buildPass(id){
-  const el = $("#pass"+id), other = id==="A"?"B":"A";
-  el.innerHTML = `
-    <div class="pass-top"><span class="tag">FLIGHT ${id}</span><button data-copy title="Copy every setting from Flight ${other}, then change one thing to compare">Copy Flight ${other}</button></div>
-    <div class="route">
-      <div class="ap"><div class="code" data-o></div><div class="city" data-oc></div></div>
-      <div class="mid"><svg viewBox="0 0 96 22" fill="none"><path d="M2 11h80" stroke="#c9c7c0" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M94 11l-8-5v3.2H80v3.6h6V16z" fill="${id==="A"?"#2a78d6":"#7c5cd6"}"/></svg><span data-dist></span></div>
-      <div class="ap r"><div class="code" data-d></div><div class="city" data-dc></div></div>
-    </div>
-    <div class="form">
-      <div class="field full airports">
-        <div class="field"><label for="o${id}">From</label><select id="o${id}" data-k="origin"></select></div>
-        <button class="swap" data-swap title="Swap airports" aria-label="Swap From and To airports"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a3a38" stroke-width="2"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg></button>
-        <div class="field"><label for="d${id}">To</label><select id="d${id}" data-k="dest"></select></div>
-      </div>
-      <div class="field"><label for="c${id}">Airline</label><select id="c${id}" data-k="carrier"></select></div>
-      <div class="field"><label for="m${id}">Distance (miles) · auto-filled</label><input id="m${id}" type="number" min="30" max="5100" step="1" data-k="dist" title="Filled in from real flights on this route. Change it only for smaller airports."></div>
-      <div class="field full"><label for="h${id}">Scheduled departure time (local) <span class="tod" data-tod></span></label>
-        <div class="timebox"><span class="t" data-t></span><input id="h${id}" type="range" min="0" max="23" step="1" data-k="hour" aria-label="Departure hour"></div></div>
-      <div class="field full"><label>Day of week</label><div class="seg" role="group" aria-label="Day of week" data-seg="day">${DAYS.map(d=>`<button data-v="${d}">${d.slice(0,3)}</button>`).join("")}</div></div>
-      <div class="field full"><label>Season</label><div class="seg" role="group" aria-label="Season" data-seg="season">${SEASONS.map(s=>`<button data-v="${s}" title="${SEASON_MONTHS[s]}">${s}</button>`).join("")}</div></div>
-    </div>
-    <div class="perf"></div>
-    <div class="result" aria-live="polite">
-      <div class="gauge">
-        <svg viewBox="0 0 220 132" style="height:132px">
-          <path d="M20 112 A90 90 0 0 1 200 112" fill="none" stroke="#efeee9" stroke-width="18" stroke-linecap="round"/>
-          <path data-arc d="M20 112 A90 90 0 0 1 200 112" fill="none" stroke="#1baf7a" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" style="transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1),stroke .3s"/>
-          <g data-avg></g>
-        </svg>
-        <div class="pct" data-pct>0<small>%</small></div>
-        <div class="cap">chance of arriving 15+ min late<br><span style="opacity:.75">▮ tick = average flight (${fmtPct(M.late_train)})</span></div>
-      </div>
-      <div>
-        <div class="verdict" data-verdict></div>
-        <div class="plain" data-plain></div>
-        <div class="routeinfo" data-info></div>
-        <div class="carriers" data-carriers></div>
-        <div class="warn" data-warn></div>
-      </div>
+/* ================= searchable airport field ================= */
+function Combo(root, {id, label, items, get, set}){
+  root.classList.add("combo");
+  root.innerHTML = `<label class="lbl" for="${id}">${label}</label>
+    <div class="combo-field">
+      <input id="${id}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-list" autocomplete="off" spellcheck="false">
+      <div class="combo-display"></div>
+      <svg class="combo-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5l3 3 3-3"/></svg>
+      <ul class="combo-list" id="${id}-list" role="listbox" hidden></ul>
     </div>`;
-
-  // average marker on the gauge (training-month average)
-  const avg = M.late_train, ang = Math.PI*(1-avg), cx=110, cy=112;
-  const p1=[cx+78*Math.cos(ang), cy-78*Math.sin(ang)], p2=[cx+104*Math.cos(ang), cy-104*Math.sin(ang)];
-  const lp=[cx+118*Math.cos(ang), cy-118*Math.sin(ang)];
-  $("[data-avg]",el).innerHTML = `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="#3a3a38" stroke-width="2"/>`;
-
-  el.addEventListener("change", e=>{
-    const k = e.target.dataset.k; if (!k) return;
-    const f = state[id];
-    if (k==="dist") f.dist = Math.max(30, Math.min(5100, +e.target.value || f.dist));
-    else if (k==="hour") f.hour = +e.target.value;
-    else {
-      f[k] = e.target.value;
-      if (k==="origin"||k==="dest") { const r = routeOf(f); if (r) f.dist = r.dist; }
+  const input = $("input",root), list = $("ul",root), disp = $(".combo-display",root);
+  let results = [], active = 0;
+  const show = () => { const c = get(); disp.innerHTML = `<b>${c}</b><span>${city(c)}</span>`; };
+  const filter = () => {
+    const q = input.value.trim().toUpperCase(), all = items();
+    if (!q) return all.slice(0,60);
+    const scored = [];
+    for (const it of all){
+      const name = city(it[0]).toUpperCase();
+      const s = it[0]===q ? 0 : it[0].startsWith(q) ? 1 : name.startsWith(q) ? 2 : name.includes(q) ? 3 : -1;
+      if (s>=0) scored.push([s,it]);
     }
+    return scored.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,60);
+  };
+  const draw = () => {
+    results = filter(); active = Math.min(active, Math.max(0,results.length-1));
+    const cur = get();
+    list.innerHTML = results.length
+      ? results.map((it,i)=>`<li role="option" id="${id}-o${i}" data-i="${i}" class="${i===active?"active":""} ${it[0]===cur?"sel":""}" aria-selected="${it[0]===cur}"><b>${it[0]}</b><span>${city(it[0])}</span><em>${it[1]}</em></li>`).join("")
+      : `<li class="empty">No airport matches. Only routes with flights in the data are listed.</li>`;
+    input.setAttribute("aria-activedescendant", results.length ? `${id}-o${active}` : "");
+    const a = list.querySelector(".active"); if (a) a.scrollIntoView({block:"nearest"});
+  };
+  const open = () => { input.placeholder = "Search code or city"; root.classList.add("open"); list.hidden = false; input.setAttribute("aria-expanded","true"); active = 0; draw(); };
+  const close = () => { input.placeholder = ""; root.classList.remove("open"); list.hidden = true; input.setAttribute("aria-expanded","false"); input.value = ""; show(); };
+  const choose = i => { const it = results[i]; if (it) set(it[0]); input.blur(); };
+  input.addEventListener("focus", open);
+  input.addEventListener("blur", close);
+  input.addEventListener("input", ()=>{ active = 0; draw(); });
+  input.addEventListener("keydown", e=>{
+    if (e.key==="ArrowDown"){ e.preventDefault(); active = Math.min(results.length-1, active+1); draw(); }
+    else if (e.key==="ArrowUp"){ e.preventDefault(); active = Math.max(0, active-1); draw(); }
+    else if (e.key==="Enter"){ e.preventDefault(); choose(active); }
+    else if (e.key==="Escape"){ input.blur(); }
+  });
+  list.addEventListener("mousedown", e=>{ e.preventDefault(); const li = e.target.closest("li[data-i]"); if (li) choose(+li.dataset.i); });
+  return {show};
+}
+
+/* ================= flight column ================= */
+const cols = {};
+function buildCol(id){
+  const el = $("#col"+id), other = id==="A"?"B":"A";
+  el.style.setProperty("--c", COLORS[id]);
+  el.innerHTML = `
+    <div class="col-h">
+      <div class="flight-tag"><i>${id}</i>Flight ${id} <small data-sum></small></div>
+      <button class="btn btn-ghost" data-copy title="Copy every setting from Flight ${other}">Copy Flight ${other}</button>
+    </div>
+    <div class="route">
+      <div data-from></div>
+      <button class="swap" data-swap aria-label="Swap origin and destination" title="Swap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
+      <div data-to></div>
+    </div>
+    <div class="distance"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-dist></span></div>
+    <div class="row"><span class="lbl">Airline <span class="aux">share of flights on this route</span></span><div class="chips" role="radiogroup" aria-label="Airline" data-chips></div></div>
+    <div class="row">
+      <div class="time-h"><label class="lbl" for="h${id}">Scheduled departure</label><span class="time-v" data-time></span></div>
+      <input type="range" id="h${id}" min="0" max="23" step="1" data-hour>
+      <div class="ticks"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>
+    </div>
+    <div class="row"><span class="lbl">Day of week</span><div class="seg" role="group" aria-label="Day of week" data-seg="day">${DAYS.map(d=>`<button data-v="${d}" aria-label="${d}">${d.slice(0,3)}</button>`).join("")}</div></div>
+    <div class="row"><span class="lbl">Season</span><div class="seg" role="group" aria-label="Season" data-seg="season">${SEASONS.map(s=>`<button data-v="${s}" title="${SEASON_MONTHS[s]}">${s}</button>`).join("")}</div></div>
+    <div class="result" aria-live="polite">
+      <div class="res-top">
+        <div><div class="res-pct" data-pct>0<small>%</small></div><div class="res-cap">chance of arriving 15+ minutes late</div></div>
+        <div class="res-right"><span class="badge" data-badge></span><div class="res-plain" data-plain></div></div>
+      </div>
+      <div class="meter"><span class="avg" data-avg></span><span class="avgl" data-avgl></span><span class="mk" data-mk></span></div>
+      <div class="meter-scale" data-scale></div>
+      <dl class="facts" data-facts></dl>
+    </div>`;
+  const f = () => state[id];
+  cols[id] = {
+    from: Combo($("[data-from]",el), {id:`o${id}`, label:"From", items:()=>ORIGINS.map(a=>[a, num(M.airports[a][1])+" departures"]), get:()=>f().origin, set:c=>{ f().origin=c; render(); }}),
+    to: Combo($("[data-to]",el), {id:`d${id}`, label:"To", items:()=>DESTS[f().origin].map(([d,n])=>[d, num(n)+" flights"]), get:()=>f().dest, set:c=>{ f().dest=c; render(); }}),
+  };
+  const maxP = .6, avgX = M.late_train/maxP*100;
+  $("[data-avg]",el).style.left = avgX+"%";
+  const al = $("[data-avgl]",el); al.style.left = avgX+"%"; al.textContent = `Average ${pct(M.late_train)}`;
+  $("[data-scale]",el).innerHTML = [0,.15,.3,.45,.6].map(v=>`<span style="left:${v/maxP*100}%">${pct(v)}</span>`).join("");
+
+  el.addEventListener("input", e=>{ if (e.target.matches("[data-hour]")){ f().hour = +e.target.value; render(); }});
+  el.addEventListener("click", e=>{
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.v) f()[b.parentNode.dataset.seg] = b.dataset.v;
+    else if (b.dataset.c) f().carrier = b.dataset.c;
+    else if (b.hasAttribute("data-swap")){ const g = f(); if (route(g.dest,g.origin)) [g.origin,g.dest] = [g.dest,g.origin]; }
+    else if (b.hasAttribute("data-copy")) state[id] = {...state[other]};
+    else return;
     render();
   });
-  el.addEventListener("input", e=>{ if (e.target.dataset.k==="hour"){ state[id].hour=+e.target.value; render(); }});
-  el.addEventListener("click", e=>{
-    const b = e.target.closest("button,[data-c]"); if (!b) return;
-    const f = state[id];
-    if (b.dataset.v){ f[b.closest("[data-seg]").dataset.seg] = b.dataset.v; render(); }
-    else if (b.hasAttribute("data-swap")){ [f.origin,f.dest]=[f.dest,f.origin]; const r=routeOf(f); if(r) f.dist=r.dist; render(); }
-    else if (b.hasAttribute("data-copy")){ state[id] = {...state[other]}; render(); }
-    else if (b.dataset.c){ f.carrier = b.dataset.c; render(); }
-  });
 }
 
-function animateNumber(el, from, to){
-  const t0 = performance.now(), dur = 550;
-  const step = now => {
-    const k = Math.min(1,(now-t0)/dur), e = 1-Math.pow(1-k,3);
-    el.innerHTML = Math.round((from+(to-from)*e)*100) + "<small>%</small>";
-    if (k<1) requestAnimationFrame(step);
-  };
+function countUp(el, from, to){
+  const t0 = performance.now();
+  const step = now => { const k = Math.min(1,(now-t0)/500), e = 1-Math.pow(1-k,3);
+    el.innerHTML = Math.round((from+(to-from)*e)*100) + "<small>%</small>"; if (k<1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 
-function renderPass(id){
-  const el = $("#pass"+id), f = state[id], p = chanceLate(f), r = routeOf(f), rk = risk(p);
-  $("[data-o]",el).textContent = f.origin===OTHER ? "···" : f.origin;
-  $("[data-d]",el).textContent = f.dest===OTHER ? "···" : f.dest;
-  $("[data-oc]",el).textContent = apName(f.origin);
-  $("[data-dc]",el).textContent = apName(f.dest);
-  $("[data-dist]",el).textContent = `${f.dist.toLocaleString()} mi`;
-  $('[data-k="origin"]',el).innerHTML = apOptions(f.origin);
-  $('[data-k="dest"]',el).innerHTML = apOptions(f.dest);
-  $('[data-k="carrier"]',el).innerHTML = airlineOptions(f);
-  $('[data-k="dist"]',el).value = f.dist;
-  $('[data-k="hour"]',el).value = f.hour;
-  $("[data-t]",el).textContent = hourLabel(f.hour);
-  const h=f.hour; $("[data-tod]",el).textContent = h<5?"Red-eye":h<12?"Morning":h<17?"Afternoon":h<21?"Evening":"Night";
-  el.querySelectorAll("[data-seg] button").forEach(b=>{ const on = f[b.parentNode.dataset.seg]===b.dataset.v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+function renderCol(id){
+  const el = $("#col"+id), f = normalize(state[id]), r = route(f.origin,f.dest), p = chanceLate(f), rk = risk(p);
+  cols[id].from.show(); cols[id].to.show();
+  $("[data-sum]",el).textContent = `· ${f.origin} → ${f.dest}`;
+  $("[data-dist]",el).innerHTML = `Distance <b>${num(r.dist)} mi</b> · fixed BTS distance for this airport pair`;
+  const total = r.carriers.reduce((s,x)=>s+x.n,0);
+  $("[data-chips]",el).innerHTML = r.carriers.map(x=>`<button role="radio" aria-checked="${x.c===f.carrier}" data-c="${x.c}" title="${carrierName(x.c)}: ${num(x.n)} flights on this route, ${pct(x.late)} arrived late">${carrierName(x.c)} <em>${pct(x.n/total)}</em></button>`).join("");
+  const hr = $("[data-hour]",el); hr.value = f.hour; hr.style.setProperty("--pct", (f.hour/23*100)+"%"); hr.setAttribute("aria-valuetext", hourLabel(f.hour));
+  const h = f.hour; $("[data-time]",el).innerHTML = `${hourLabel(h)}<small>${h<5?"Overnight":h<12?"Morning":h<17?"Afternoon":h<21?"Evening":"Night"}</small>`;
+  el.querySelectorAll("[data-seg] button").forEach(b=>b.setAttribute("aria-pressed", f[b.parentNode.dataset.seg]===b.dataset.v));
 
-  const arc = $("[data-arc]",el);
-  arc.style.strokeDashoffset = 100 - p*100;
-  arc.style.stroke = rk.hex;
-  animateNumber($("[data-pct]",el), shown[id], p); shown[id] = p;
-  $("[data-pct]",el).style.color = rk.hex;
-
-  $("[data-verdict]",el).innerHTML = `<span class="pill" style="background:${rk.hex}" title="Low: under 15% · Moderate: 15–28% · Elevated: 28–40% · High: 40%+">${rk.label}</span><br>${carrierName(f.carrier)} · ${f.day.slice(0,3)} ${hourLabel(f.hour)} · ${f.season}`;
-  let info = "", warn = "";
-  if (f.origin===f.dest) warn = "Origin and destination are the same airport.";
-  if (r) {
-    info = `In our data: <b>${r.n.toLocaleString()}</b> flights on this route, <b>${fmtPct(r.late)}</b> arrived late.`;
-    $("[data-carriers]",el).innerHTML = r.carriers.map(c=>`<span data-c="${c}" class="${c===f.carrier?"cur":""}" title="${carrierName(c)}">${c}</span>`).join("");
-    if (!r.carriers.includes(f.carrier)) warn = warn || `${carrierName(f.carrier)} doesn't fly this route often in our data; the estimate is still valid as a what-if.`;
-  } else {
-    info = (f.origin===OTHER||f.dest===OTHER) ? "Smaller airports are grouped together as “Other”. Set the distance yourself." : "No nonstop flights on this route in our data. The model can still estimate it; check the distance.";
-    $("[data-carriers]",el).innerHTML = "";
-  }
-  $("[data-info]",el).innerHTML = info;
+  const pe = $("[data-pct]",el); countUp(pe, shown[id], p); shown[id] = p; pe.style.color = rk.c;
+  const bd = $("[data-badge]",el); bd.textContent = rk.label; bd.style.color = rk.c; bd.style.background = rk.bg;
   const n = Math.max(1, Math.round(1/p));
-  $("[data-plain]",el).innerHTML = n<=1 ? "Most flights like this arrive late." : `About <b>1 in ${n}</b> flights like this arrive 15+ minutes late.`;
-  $('[data-k="hour"]',el).setAttribute("aria-valuetext", hourLabel(f.hour));
-  $("[data-warn]",el).textContent = warn;
+  $("[data-plain]",el).innerHTML = n<=1 ? "Most flights like this arrive late." : `About <b>1 in ${n}</b> flights like this arrive late.`;
+  const mk = $("[data-mk]",el); mk.style.left = Math.min(100, p/.6*100)+"%"; mk.style.background = rk.c;
+  const cr = r.carriers.find(x=>x.c===f.carrier);
+  $("[data-facts]",el).innerHTML = `
+    <div><dt>Route distance</dt><dd>${num(r.dist)} mi<small>BTS</small></dd></div>
+    <div><dt>Flights on route</dt><dd>${num(r.n)}<small>past 12 months</small></dd></div>
+    <div><dt>Route arrived late</dt><dd>${pct(r.late)}<small>all airlines</small></dd></div>
+    <div><dt>Airline arrived late</dt><dd>${pct(cr.late)}<small>${carrierName(f.carrier)} · ${num(cr.n)}</small></dd></div>`;
   return p;
 }
 
-function renderCompare(pA, pB){
-  const el = $("#compare");
-  const diff = Math.abs(pA-pB), better = pA<pB?"A":"B", worse = better==="A"?"B":"A";
-  const ratio = Math.max(pA,pB)/Math.max(0.001,Math.min(pA,pB));
-  let msg;
-  if (diff < 0.02) msg = `Flights <span class="A">A</span> and <span class="B">B</span> have about the same risk.`;
-  else msg = `Flight <span class="${better}">${better}</span> is <b>${ratio<1.95 ? Math.round((1-Math.min(pA,pB)/Math.max(pA,pB))*100)+"% less" : ratio.toFixed(1)+"× less"}</b> likely to be late than Flight <span class="${worse}">${worse}</span>.`;
-  el.innerHTML = `<div class="big">${msg}<div style="font-size:15px;font-weight:500;color:var(--muted);margin-top:6px">${Math.round(diff*100)} percentage point${Math.round(diff*100)===1?"":"s"} apart. The model is best at ranking flights, so trust the comparison more than the exact number.</div></div>
-    <div class="bars2">
-      ${["A","B"].map(k=>{const p=k==="A"?pA:pB; return `<div class="bar2"><span class="n" style="color:var(--${k.toLowerCase()})">Flight ${k}</span><div class="track"><div class="fill" style="width:${Math.min(100,p*100/0.7*100/100)}%;background:var(--${k.toLowerCase()})"></div></div><span class="v">${fmtPct(p)}</span></div>`;}).join("")}
-      <div class="bar2" style="color:var(--muted);font-size:13px"><span>Average</span><div class="track"><div class="fill" style="width:${M.late_train*100/0.7}%;background:#b5b4ae"></div></div><span class="v">${fmtPct(M.late_train)}</span></div>
-    </div>`;
+function renderSummary(pA,pB){
+  const d = Math.abs(pA-pB), better = pA<pB?"A":"B", worse = better==="A"?"B":"A";
+  const hi = Math.max(pA,pB), lo = Math.max(.001,Math.min(pA,pB)), ratio = hi/lo, pts = Math.round(d*100);
+  const head = d < .02 ? `Flights <span class="A">A</span> and <span class="B">B</span> carry about the same risk.`
+    : `Flight <span class="${better}">${better}</span> is ${ratio>=1.5 ? ratio.toFixed(1)+"× less" : Math.round((1-lo/hi)*100)+"% less"} likely to arrive late than Flight <span class="${worse}">${worse}</span>.`;
+  const bar = (p,c,lab)=>`<div class="hbar"><span style="color:${c};font-weight:600">${lab}</span><div class="t"><div class="f" style="width:${Math.min(100,p/.6*100)}%;background:${c}"></div></div><span class="v">${pct(p)}</span></div>`;
+  $("#summary").innerHTML = `<div><div class="headline">${head}</div><div class="sub">${pts} percentage point${pts===1?"":"s"} apart. The model is strongest at ranking flights by risk, so the comparison is more reliable than either exact number.</div></div>
+    <div>${bar(pA,COLORS.A,"Flight A")}${bar(pB,COLORS.B,"Flight B")}${bar(M.late_train,"#98a2b3","Average")}</div>`;
 }
 
-/* ---------- factor table ---------- */
-function multChip(beta){
-  const m = Math.exp(beta), cls = Math.abs(beta)<0.005 ? "ref" : beta>0 ? "up" : "down";
-  return `<span class="mult ${cls}">×${m.toFixed(2)}</span>`;
-}
-function miniBar(beta, color){
-  // log scale from 0.4x to 4x, centered at 1x
-  const lo=Math.log(0.4), hi=Math.log(4), x = v => (v-lo)/(hi-lo)*70, c = x(0), v = x(Math.max(lo,Math.min(hi,beta)));
-  return `<svg class="mini" viewBox="0 0 70 10"><rect x="0" y="4" width="70" height="2" fill="#efeee9"/><rect x="${Math.min(c,v)}" y="1" width="${Math.max(1.5,Math.abs(v-c))}" height="8" rx="2" fill="${color}"/><rect x="${c-0.5}" y="0" width="1" height="10" fill="#8a8984"/></svg>`;
-}
+/* ================= factor table ================= */
+function chip(beta){ const cls = Math.abs(beta)<.005?"ref":beta>0?"up":"down"; return `<span class="mult ${cls}">×${Math.exp(beta).toFixed(2)}</span>`; }
 function renderFactors(){
   const ref = M.reference;
-  $("#refNote").innerHTML = `How each choice changes the odds of a delay, compared to a baseline flight (<b>${carrierName(ref.carrier)}</b>, smaller airports, <b>${hourLabel(ref.hour)}</b>, <b>${ref.day}</b>, <b>${ref.season}</b>). ×2.00 means twice the odds, ×0.50 means half.`;
+  $("#refNote").innerHTML = `Odds multipliers relative to a baseline flight: ${carrierName(ref.carrier)}, smaller airports, ${hourLabel(ref.hour)}, ${ref.day}, ${ref.season}.`;
+  const ap = (a,top) => top.includes(a) ? a : `${a}<small>smaller-airport group</small>`;
   const rows = [
     ["Airline", f=>carrierName(f.carrier), "carrier"],
-    ["From", f=>f.origin===OTHER?"Smaller airport":f.origin+(M.top_origins.includes(f.origin)?"":" (Other)"), "origin"],
-    ["To", f=>f.dest===OTHER?"Smaller airport":f.dest+(M.top_dests.includes(f.dest)?"":" (Other)"), "dest"],
-    ["Departs", f=>hourLabel(f.hour), "hour"],
+    ["From", f=>ap(f.origin,M.top_origins), "origin"],
+    ["To", f=>ap(f.dest,M.top_dests), "dest"],
+    ["Departure", f=>hourLabel(f.hour), "hour"],
     ["Day", f=>f.day, "day"],
     ["Season", f=>f.season, "season"],
-    ["Distance", f=>`${f.dist.toLocaleString()} mi`, "distance"],
+    ["Distance", f=>`${num(route(f.origin,f.dest).dist)} mi`, "distance"],
   ];
   const tA = terms(state.A), tB = terms(state.B);
-  const cell = (f,t,k,fn,color)=>`<div class="fx"><span class="val">${fn(f)}</span>${miniBar(t[k],color)}${multChip(t[k])}</div>`;
-  $("#factorTable").innerHTML = `<tr><th></th><th style="color:var(--a)">Flight A</th><th style="color:var(--b)">Flight B</th></tr>`
-    + rows.map(([lab,fn,k])=>`<tr><td class="f">${lab}</td><td>${cell(state.A,tA,k,fn,"#2a78d6")}</td><td>${cell(state.B,tB,k,fn,"#7c5cd6")}</td></tr>`).join("")
-    + `<tr class="total"><td class="f" style="color:var(--ink)">Chance late</td><td><span class="p" style="color:var(--a)">${fmtPct(chanceLate(state.A))}</span></td><td><span class="p" style="color:var(--b)">${fmtPct(chanceLate(state.B))}</span></td></tr>`;
+  const cell = (f,t,k,fn)=>`<div class="fx"><span class="val">${fn(f)}</span>${chip(t[k])}</div>`;
+  $("#factorTable").innerHTML = `<tr><th></th><th style="color:${COLORS.A}">Flight A</th><th style="color:${COLORS.B}">Flight B</th></tr>`
+    + rows.map(([lab,fn,k])=>`<tr><td class="k">${lab}</td><td>${cell(state.A,tA,k,fn)}</td><td>${cell(state.B,tB,k,fn)}</td></tr>`).join("")
+    + `<tr class="total"><td class="k" style="color:var(--text)">Chance late</td><td style="color:${COLORS.A}">${pct(chanceLate(state.A))}</td><td style="color:${COLORS.B}">${pct(chanceLate(state.B))}</td></tr>`;
 }
 
-/* ---------- hour chart ---------- */
-const HC = {W:520,H:300,l:44,r:12,t:16,b:34};
+/* ================= hour chart ================= */
 function renderHours(){
-  const svg = $("#hourChart"), {W,H,l,r,t,b} = HC;
-  const series = ["A","B"].map(k=>({k, color:k==="A"?"#2a78d6":"#7c5cd6",
-    pts: HOURS.map(h=>({h:+h, p:chanceLate({...state[k], hour:+h})}))}));
-  const maxP = Math.max(0.3, ...series.flatMap(s=>s.pts.map(d=>d.p)));
-  const yMax = Math.ceil(maxP*10)/10;
+  const svg = $("#hourChart"), W=540, H=300, l=40, r=12, t=14, b=30;
+  const series = ["A","B"].map(k=>({k, c:COLORS[k], pts:HOURS.map(h=>({h:+h, p:chanceLate({...state[k], hour:+h})}))}));
+  const yMax = Math.ceil(Math.max(.3, ...series.flatMap(s=>s.pts.map(d=>d.p)))*10)/10;
   const x = h => l + h/23*(W-l-r), y = p => t + (1-p/yMax)*(H-t-b);
-  let g = "";
-  for (let v=0; v<=yMax+1e-9; v+=0.1){ g += `<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="#ecebe6"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#6b6a66">${Math.round(v*100)}%</text>`; }
-  for (const h of [0,3,6,9,12,15,18,21]) g += `<text x="${x(h)}" y="${H-12}" text-anchor="middle" font-size="11" fill="#6b6a66">${hourShort(h)}</text>`;
-  g += `<rect x="${x(16)}" y="${t}" width="${x(20)-x(16)}" height="${H-t-b}" fill="#fdf1ea" opacity=".7"/><text x="${(x(16)+x(20))/2}" y="${H-b-6}" text-anchor="middle" font-size="10.5" fill="#b8461a">4–8 PM peak</text>`;
-  g += `<line x1="${l}" x2="${W-r}" y1="${y(M.late_train)}" y2="${y(M.late_train)}" stroke="#8a8984" stroke-dasharray="3 4"/><text x="${W-r}" y="${y(M.late_train)-5}" text-anchor="end" font-size="10.5" fill="#6b6a66">average ${fmtPct(M.late_train)}</text>`;
+  let g = `<rect x="${x(16)}" y="${t}" width="${x(20)-x(16)}" height="${H-t-b}" fill="#fff6ed"/><text x="${(x(16)+x(20))/2}" y="${H-b-8}" text-anchor="middle" font-size="11" fill="#c4320a" font-weight="600">4–8 PM peak</text>`;
+  for (let v=0; v<=yMax+1e-9; v+=.1) g += `<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="#eaecf0"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#98a2b3">${Math.round(v*100)}%</text>`;
+  for (const h of [0,6,12,18,23]) g += `<text x="${x(h)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#98a2b3">${hourShort(h)}</text>`;
+  g += `<line x1="${l}" x2="${W-r}" y1="${y(M.late_train)}" y2="${y(M.late_train)}" stroke="#667085" stroke-dasharray="4 4"/><text x="${W-r}" y="${y(M.late_train)-6}" text-anchor="end" font-size="11" fill="#667085">Average ${pct(M.late_train)}</text>`;
+  for (const s of series) g += `<path d="${s.pts.map((q,i)=>`${i?"L":"M"}${x(q.h).toFixed(1)},${y(q.p).toFixed(1)}`).join("")}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
   for (const s of series){
-    const d = s.pts.map((q,i)=>`${i?"L":"M"}${x(q.h).toFixed(1)},${y(q.p).toFixed(1)}`).join("");
-    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
-    const cur = s.pts.find(q=>q.h===state[s.k].hour);
-    if (cur) g += `<circle cx="${x(cur.h)}" cy="${y(cur.p)}" r="7" fill="${s.color}" stroke="#fff" stroke-width="2.5"/><text x="${x(cur.h)}" y="${y(cur.p)-13}" text-anchor="middle" font-size="12" font-weight="700" fill="${s.color}">${s.k} ${fmtPct(cur.p)}</text>`;
+    const q = s.pts.find(q=>q.h===state[s.k].hour);
+    g += `<circle cx="${x(q.h)}" cy="${y(q.p)}" r="6.5" fill="${s.c}" stroke="#fff" stroke-width="2.5"/><text x="${x(q.h)}" y="${y(q.p)-12}" text-anchor="middle" font-size="12" font-weight="700" fill="${s.c}">${s.k} · ${pct(q.p)}</text>`;
   }
-  svg.innerHTML = g + `<rect data-hit x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}" fill="transparent"/>`;
-  $("#hourLegend").innerHTML = series.map(s=>`<span><i style="background:${s.color}"></i>Flight ${s.k}</span>`).join("");
-  const best = series.map(s=>{ const m = s.pts.filter(q=>q.h>=5).reduce((a,c)=>c.p<a.p?c:a); return `Flight ${s.k}: lowest at <b>${hourLabel(m.h)}</b> (${fmtPct(m.p)})`; });
-  $("#hourHint").innerHTML = best.join(" · ") + " <span style='opacity:.7'>(5 AM or later)</span>";
+  svg.innerHTML = g;
+  $("#hourLegend").innerHTML = series.map(s=>`<span><i style="background:${s.c}"></i>Flight ${s.k}</span>`).join("");
+  $("#hourHint").innerHTML = series.map(s=>{ const m = s.pts.filter(q=>q.h>=5).reduce((a,c)=>c.p<a.p?c:a); return `Flight ${s.k} is safest at <b>${hourLabel(m.h)}</b> (${pct(m.p)})`; }).join(" · ") + ` <span style="color:var(--text-4)">(5 AM or later)</span>`;
   svg.onclick = e=>{
-    const pt = svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
-    const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
     const h = Math.max(0,Math.min(23,Math.round((loc.x-l)/(W-l-r)*23)));
-    // move whichever flight's line is closer to the click
     const dA = Math.abs(y(chanceLate({...state.A,hour:h}))-loc.y), dB = Math.abs(y(chanceLate({...state.B,hour:h}))-loc.y);
     state[dA<=dB?"A":"B"].hour = h; render();
   };
 }
 
-/* ---------- model comparison ---------- */
-function renderMetrics(){
+/* ================= static sections (all computed from the model) ================= */
+const OR = (g,v) => Math.exp(M.coefs[g][v]);
+function renderStatic(){
+  const ref = M.reference;
+  const peak = ["16","17","18","19","20"].map(h=>[h,OR("hour",h)]).sort((a,b)=>b[1]-a[1])[0];
+  const midweek = Math.round((1-Math.exp((M.coefs.day.Tuesday+M.coefs.day.Wednesday)/2))*100);
+  const apMax = [...Object.entries(M.coefs.dest).map(([a,b])=>["into",a,b]), ...Object.entries(M.coefs.origin).map(([a,b])=>["out of",a,b])].sort((x,y)=>y[2]-x[2])[0];
+  const base = M.comparison.find(r=>r.model.startsWith("Baseline"));
+  $("#kpis").innerHTML = [
+    [((M.n_train+M.n_test)/1e6).toFixed(1)+"M", "completed flights analyzed"],
+    [pct(M.metrics_full_test.recall), "of late flights flagged (recall)"],
+    [M.metrics_full_test.roc_auc.toFixed(2), "ROC-AUC on months it never saw"],
+    [peak[1].toFixed(1)+"×", `odds of delay at ${hourShort(peak[0])} vs ${hourShort(ref.hour)}`],
+  ].map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  $("#stepTrain").textContent = `Logistic regression on ${(M.n_train/1e6).toFixed(1)}M flights with balanced class weights.`;
+
   const keys = [["recall","Recall"],["precision","Precision"],["f1","F1"],["roc_auc","ROC-AUC"],["accuracy","Accuracy"]];
-  $("#mtable").innerHTML = `<tr><th>Model</th>${keys.map(k=>`<th>${k[1]}</th>`).join("")}</tr>` +
-    M.comparison.map(r=>`<tr class="${r.model.startsWith("Logistic")?"win":""}"><td>${r.model}${r.model.startsWith("Logistic")?" ★":""}</td>${keys.map(([k])=>`<td>${r[k].toFixed(2)}${k!=="accuracy"?`<span class="cellbar" style="width:${r[k]*28}px;background:${r.model.startsWith("Logistic")?"#2a78d6":r.model.startsWith("kNN")?"#eb6834":"#8a8984"}"></span>`:""}</td>`).join("")}</tr>`).join("");
-  $("#sRecall").textContent = fmtPct(M.metrics_full_test.recall);
-  $("#sAuc").textContent = M.metrics_full_test.roc_auc.toFixed(2);
-  $("#sFlights").textContent = ((M.n_train+M.n_test)/1e6).toFixed(1)+"M";
+  $("#mtable").innerHTML = `<tr><th>Model</th>${keys.map(k=>`<th>${k[1]}</th>`).join("")}</tr>` + M.comparison.map(r=>{
+    const win = r.model.startsWith("Logistic");
+    return `<tr class="${win?"win":""}"><td>${r.model}${win?'<span class="tag">Selected</span>':""}</td>${keys.map(([k])=>`<td>${r[k].toFixed(2)}</td>`).join("")}</tr>`; }).join("");
+
+  $("#notes").innerHTML = [
+    ["Why not just use accuracy?", `Always predicting "on time" is ${(base.accuracy*100).toFixed(1)}% accurate, yet it never catches a single late flight. We compare models on recall, F1 and ROC-AUC instead.`],
+    ["Why logistic regression won", "Delay effects are mostly additive (a bad hour plus a busy airport plus summer). It beat kNN on recall, F1 and ROC-AUC, and scores a million flights in under a second."],
+    ["Why not use departure delay?", "It's the strongest predictor, but a traveler doesn't know it when booking. The model only uses booking-time information."],
+  ].map(([h,p])=>`<div class="card note"><h4>${h}</h4><p>${p}</p></div>`).join("");
+
+  $("#findings").innerHTML = [
+    [peak[1].toFixed(1)+"×", "#c4320a", `higher odds of arriving late for a ${hourShort(peak[0])} departure than for ${hourShort(ref.hour)}. Delays build up through the day.`],
+    [`−${midweek}%`, "#067647", `lower odds on Tuesday and Wednesday than on ${ref.day}.`],
+    [Math.exp(apMax[2]).toFixed(1)+"×", "#2563eb", `higher odds flying ${apMax[0]} ${apMax[1]} (${cityShort(apMax[1])}) than a smaller airport, the largest airport effect.`],
+  ].map(([v,c,p])=>`<div class="card finding"><div class="v" style="color:${c}">${v}</div><p>${p}</p></div>`).join("");
 }
 
-/* ---------- odds ratio explorer ---------- */
-const OR_GROUPS = [["hour","Departure hour"],["carrier","Airline"],["origin","From airport"],["dest","To airport"],["day","Day"],["season","Season"]];
-let orGroup = "hour";
+/* ================= odds-ratio explorer ================= */
+const GROUPS = [["hour","Departure hour"],["carrier","Airline"],["origin","Origin airport"],["dest","Destination airport"],["day","Day"],["season","Season"]];
+let group = "hour";
 function renderOR(){
-  $("#orTabs").innerHTML = OR_GROUPS.map(([k,lab])=>`<button data-g="${k}" class="${k===orGroup?"on":""}">${lab}</button>`).join("");
-  const ref = M.reference[orGroup];
-  let items = Object.entries(M.coefs[orGroup]).map(([v,b])=>({v,b,
-    lab: orGroup==="carrier"?`${carrierName(v)} (${v})`: orGroup==="hour"?hourLabel(v): (orGroup==="origin"||orGroup==="dest")? (v===OTHER?"Other (smaller airports)":`${v} · ${(M.airports[v]||"").split(",")[0]}`) : v}));
-  if (orGroup==="day") items.sort((a,b)=>DAYS.indexOf(a.v)-DAYS.indexOf(b.v));
-  else if (orGroup==="season") items.sort((a,b)=>SEASONS.indexOf(a.v)-SEASONS.indexOf(b.v));
-  else if (orGroup==="hour") items.sort((a,b)=>+a.v - +b.v);
+  $("#orTabs").innerHTML = GROUPS.map(([k,l])=>`<button role="tab" aria-selected="${k===group}" data-g="${k}">${l}</button>`).join("");
+  const ref = M.reference[group];
+  const lab = v => group==="carrier" ? carrierName(v) : group==="hour" ? hourLabel(v) : (group==="origin"||group==="dest") ? (v===OTHER?"All smaller airports":`${v} · ${cityShort(v)}`) : v;
+  const items = Object.entries(M.coefs[group]).map(([v,b])=>({v,b,lab:lab(v)}));
+  if (group==="day") items.sort((a,b)=>DAYS.indexOf(a.v)-DAYS.indexOf(b.v));
+  else if (group==="season") items.sort((a,b)=>SEASONS.indexOf(a.v)-SEASONS.indexOf(b.v));
+  else if (group==="hour") items.sort((a,b)=>+a.v - +b.v);
   else items.sort((a,b)=>b.b-a.b);
-  const refLab = orGroup==="hour"?hourLabel(ref):orGroup==="carrier"?carrierName(ref):ref==="Other"?"smaller airports":ref;
-  $("#orSub").innerHTML = `How much each option changes the odds of a late arrival compared to <b>${refLab}</b>, with everything else the same. <span style="color:#b8461a">Orange bars</span> raise the odds, <span style="color:#2a78d6">blue bars</span> lower them. 2× = twice the odds.`;
-  const rowH = 24, W = 1160, l = 230, r = 60, t = 26, H = t + items.length*rowH + 8;
-  const lo = Math.log(0.4), hi = Math.log(4), x = v => l + (Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-l-r);
+  $("#orSub").innerHTML = `Odds of arriving late compared to <b>${lab(ref)}</b>, holding everything else equal. Orange raises the odds, green lowers them. 2× means twice the odds.`;
+  const rowH=26, W=1100, l=210, r=60, t=28, H=t+items.length*rowH+6, lo=Math.log(.4), hi=Math.log(4);
+  const x = v => l + (Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-l-r);
   let g = "";
-  for (const tk of [0.4,0.5,0.7,1,1.5,2,3,4]) g += `<line x1="${x(Math.log(tk))}" x2="${x(Math.log(tk))}" y1="${t-6}" y2="${H}" stroke="${tk===1?"#52514e":"#ecebe6"}"/><text x="${x(Math.log(tk))}" y="${t-12}" text-anchor="middle" font-size="12" fill="#6b6a66">${tk}×</text>`;
+  for (const k of [.4,.5,.7,1,1.5,2,3,4]) g += `<line x1="${x(Math.log(k))}" x2="${x(Math.log(k))}" y1="${t-6}" y2="${H}" stroke="${k===1?"#667085":"#eaecf0"}"/><text x="${x(Math.log(k))}" y="${t-12}" text-anchor="middle" font-size="12" fill="#98a2b3">${k}×</text>`;
   items.forEach((it,i)=>{
-    const yy = t + i*rowH, isRef = it.v===ref, c = isRef?"#b5b4ae":it.b>0?"#eb6834":"#2a78d6";
-    const x0 = x(0), x1 = x(it.b);
-    g += `<text x="${l-12}" y="${yy+rowH/2+4}" text-anchor="end" font-size="13" fill="${isRef?"#8a8984":"#3a3a38"}">${it.lab}${isRef?" (ref)":""}</text>`;
-    g += `<rect x="${Math.min(x0,x1)}" y="${yy+4}" width="${Math.max(2,Math.abs(x1-x0))}" height="${rowH-8}" rx="3" fill="${c}"><title>${it.lab}: ×${Math.exp(it.b).toFixed(2)}</title></rect>`;
-    g += `<text x="${it.b>=0?x1+6:x1-6}" y="${yy+rowH/2+4}" text-anchor="${it.b>=0?"start":"end"}" font-size="12" font-family="Consolas,monospace" fill="#52514e">${Math.exp(it.b).toFixed(2)}</text>`;
+    const yy = t+i*rowH, isRef = it.v===ref, c = isRef?"#d0d5dd":it.b>0?"#f38744":"#32d583", x0=x(0), x1=x(it.b);
+    g += `<text x="${l-12}" y="${yy+rowH/2+4}" text-anchor="end" font-size="13" fill="${isRef?"#98a2b3":"#344054"}">${it.lab}${isRef?" (baseline)":""}</text>`
+       + `<rect x="${Math.min(x0,x1)}" y="${yy+5}" width="${Math.max(2,Math.abs(x1-x0))}" height="${rowH-10}" rx="3" fill="${c}"><title>${it.lab}: ×${Math.exp(it.b).toFixed(2)}</title></rect>`
+       + `<text x="${it.b>=0?x1+6:x1-6}" y="${yy+rowH/2+4}" text-anchor="${it.b>=0?"start":"end"}" font-size="12" font-weight="600" fill="#475467">${Math.exp(it.b).toFixed(2)}</text>`;
   });
   const svg = $("#orChart"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML = g;
 }
-$("#orTabs").addEventListener("click", e=>{ const g=e.target.dataset.g; if(g){ orGroup=g; renderOR(); }});
+$("#orTabs").addEventListener("click", e=>{ const g = e.target.dataset.g; if (g){ group = g; renderOR(); }});
 
-/* ---------- gallery ---------- */
-let lbIdx = 0;
+/* ================= gallery ================= */
+let lb = 0;
+function openLB(i){ if (!FIGS.length) return; lb = (i+FIGS.length)%FIGS.length; const el = $("#lightbox"); $("img",el).src = FIGS[lb].src; $(".cap",el).textContent = FIGS[lb].title; el.classList.add("on"); }
 function renderGallery(){
   $("#gallery").innerHTML = FIGS.map((f,i)=>`<button class="thumb" data-i="${i}"><div class="img" style="background-image:url('${f.src}')"></div><div class="t">${f.title}</div></button>`).join("");
-  $("#gallery").addEventListener("click", e=>{ const b=e.target.closest(".thumb"); if(b) openLB(+b.dataset.i); });
-  const lb = $("#lightbox");
-  lb.addEventListener("click", e=>{ if(e.target===lb||e.target.classList.contains("x")) lb.classList.remove("on"); else if(e.target.classList.contains("prev")) openLB(lbIdx-1); else if(e.target.classList.contains("next")) openLB(lbIdx+1); });
-  document.addEventListener("keydown", e=>{ if(!lb.classList.contains("on")) return; if(e.key==="Escape") lb.classList.remove("on"); if(e.key==="ArrowLeft") openLB(lbIdx-1); if(e.key==="ArrowRight") openLB(lbIdx+1); });
-}
-function openLB(i){ if(!FIGS.length) return; lbIdx=(i+FIGS.length)%FIGS.length; const lb=$("#lightbox"); $("img",lb).src=FIGS[lbIdx].src; $(".cap",lb).textContent=FIGS[lbIdx].title; lb.classList.add("on"); }
-
-/* ---------- presets ---------- */
-function renderPresets(){
-  $("#presets").insertAdjacentHTML("beforeend", PRESETS.map((p,i)=>`<button class="chip" data-p="${i}">${p.name}</button>`).join(""));
-  $("#presets").addEventListener("click", e=>{ const i=e.target.dataset.p; if(i!==undefined){ state.A={...PRESETS[i].A}; state.B={...PRESETS[i].B}; render(); }});
+  $("#gallery").addEventListener("click", e=>{ const b = e.target.closest(".thumb"); if (b) openLB(+b.dataset.i); });
+  const el = $("#lightbox");
+  el.addEventListener("click", e=>{ if (e.target===el || e.target.classList.contains("x")) el.classList.remove("on"); else if (e.target.classList.contains("prev")) openLB(lb-1); else if (e.target.classList.contains("next")) openLB(lb+1); });
+  document.addEventListener("keydown", e=>{ if (!el.classList.contains("on")) return; if (e.key==="Escape") el.classList.remove("on"); if (e.key==="ArrowLeft") openLB(lb-1); if (e.key==="ArrowRight") openLB(lb+1); });
 }
 
+/* ================= wiring ================= */
 function render(){
-  const pA = renderPass("A"), pB = renderPass("B");
-  renderCompare(pA,pB); renderFactors(); renderHours();
+  const pA = renderCol("A"), pB = renderCol("B");
+  renderSummary(pA,pB); renderFactors(); renderHours();
 }
-
-buildPass("A"); buildPass("B"); renderPresets(); renderMetrics(); renderOR(); renderGallery(); render();
-window.chanceLate = chanceLate; // for checking against the notebook in the console
+$("#examples").insertAdjacentHTML("beforeend", EXAMPLES.map((x,i)=>`<button class="btn" data-x="${i}">${x.name}</button>`).join(""));
+$("#examples").addEventListener("click", e=>{ const i = e.target.dataset.x; if (i!==undefined){ state.A = {...EXAMPLES[i].A}; state.B = {...EXAMPLES[i].B}; render(); }});
+buildCol("A"); buildCol("B"); renderStatic(); renderOR(); renderGallery(); render();
+window.predict = f => chanceLate(normalize({...f}));   // console check against the notebook
 </script>
 </body>
 </html>

@@ -53,10 +53,14 @@ The departure hour is the strongest factor: flights leaving between 4 and 8 PM h
 
 ## Demo web app
 
-`app/index.html` is an interactive page for the live demo. You compare two flights side by side and see each one's chance of arriving late, what drives it, and the best hour to fly. It also shows the model comparison, the odds ratios and the report figures. It is one self-contained file: double-click it (or `Open Demo App.bat`) and it runs offline in any browser, with no Jupyter or internet needed.
+`app/index.html` is an interactive page for the live demo. You compare two flights side by side and see each one's chance of arriving 15+ minutes late, what drives it, and the best hour to depart. It also shows the model comparison, every odds ratio and the report figures. It is one self-contained file: double-click it (or `Open Demo App.bat`) and it runs offline in any browser, with no Jupyter or internet needed.
 
-It uses the same logistic regression as `03_modeling.ipynb` (same inputs, encoding and settings), so it gives the same numbers (for example 11% vs 47% for the Delta ATL to LGA example). To rebuild it after changing the data or figures:
+- **Real routes only.** You can search all 356 airports and 6,356 routes with at least 30 completed flights in the data. The airline choices are the carriers that actually fly each route.
+- **Exact distances.** Each route uses its fixed BTS distance (every airport pair in the data has exactly one distance value), so users never type a distance.
+- **Same model as the notebook.** It uses the logistic regression from `03_modeling.ipynb` (same inputs, encoding and settings), so it gives the same numbers, for example 11% vs 47% for the Delta ATL to LGA example.
+
+To rebuild it after changing the data or figures:
 
 ```
-.venv\Scripts\python app\build_app.py --retrain
+.venv\Scripts\python appuild_app.py --retrain
 ```
